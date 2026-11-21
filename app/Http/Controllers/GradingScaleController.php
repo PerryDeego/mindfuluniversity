@@ -45,7 +45,7 @@ class GradingScaleController extends Controller
                     $grade['letter_grade'] = strtoupper(trim((string) ($grade['letter_grade'] ?? '')));
 
                     return $grade;
-                ])
+                })
                 ->all(),
         ]);
         $data = $request->validate([
