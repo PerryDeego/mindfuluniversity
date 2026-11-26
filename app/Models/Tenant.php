@@ -13,8 +13,24 @@ use Illuminate\Support\Facades\Schema;
 /**
  * @property int $tenant_id
  * @property string $school_name
+ * @property string|null $address
+ * @property string|null $address_line_2
+ * @property string|null $city
+ * @property string|null $state_province
+ * @property string|null $postal_code
+ * @property string|null $country
+ * @property int $graduation_credits_required
  */
-#[Fillable(['school_name', 'address', 'graduation_credits_required'])]
+#[Fillable([
+    'school_name',
+    'address',
+    'address_line_2',
+    'city',
+    'state_province',
+    'postal_code',
+    'country',
+    'graduation_credits_required',
+])]
 class Tenant extends Model
 {
     /** @use HasFactory<TenantFactory> */

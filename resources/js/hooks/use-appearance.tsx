@@ -9,8 +9,11 @@ export type UseAppearanceReturn = {
     readonly updateAppearance: (mode: Appearance) => void;
 };
 
+const DEFAULT_APPEARANCE: Appearance = 'light';
+const LEGACY_SYSTEM_MIGRATION_KEY = 'appearance-default-light-v1';
+
 const listeners = new Set<() => void>();
-let currentAppearance: Appearance = 'system';
+let currentAppearance: Appearance = DEFAULT_APPEARANCE;
 
 const prefersDark = (): boolean => {
     if (typeof window === 'undefined') {
@@ -31,10 +34,10 @@ const setCookie = (name: string, value: string, days = 365): void => {
 
 const getStoredAppearance = (): Appearance => {
     if (typeof window === 'undefined') {
-        return 'system';
+        return DEFAULT_APPEARANCE;
     }
 
-    return (localStorage.getItem('appearance') as Appearance) || 'system';
+    return (localStorage.getItem('appearance') as Appearance) || DEFAULT_APPEARANCE;
 };
 
 const isDarkMode = (appearance: Appearance): boolean => {
@@ -75,9 +78,15 @@ export function initializeTheme(): void {
         return;
     }
 
-    if (!localStorage.getItem('appearance')) {
-        localStorage.setItem('appearance', 'system');
-        setCookie('appearance', 'system');
+    if (!localStorage.getItem(LEGACY_SYSTEM_MIGRATION_KEY)) {
+        const storedAppearance = localStorage.getItem('appearance');
+
+        if (!storedAppearance || storedAppearance === 'system') {
+            localStorage.setItem('appearance', DEFAULT_APPEARANCE);
+            setCookie('appearance', DEFAULT_APPEARANCE);
+        }
+
+        localStorage.setItem(LEGACY_SYSTEM_MIGRATION_KEY, '1');
     }
 
     currentAppearance = getStoredAppearance();
@@ -91,7 +100,7 @@ export function useAppearance(): UseAppearanceReturn {
     const appearance: Appearance = useSyncExternalStore(
         subscribe,
         () => currentAppearance,
-        () => 'system',
+        () => DEFAULT_APPEARANCE,
     );
 
     const resolvedAppearance: ResolvedAppearance = isDarkMode(appearance)

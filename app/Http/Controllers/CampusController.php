@@ -18,12 +18,18 @@ class CampusController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
+        $posts = DB::table('campus_posts')
+            ->where('tenant_id', $user->tenant_id)
+            ->when(! $user->hasTenantPermission('communications.manage'), fn ($query) => $query
+                ->whereNotNull('published_at')
+                ->where('published_at', '<=', now())
+                ->where(fn ($query) => $query->whereNull('ends_at')->orWhere('ends_at', '>=', now())))
+            ->orderByDesc('created_at')
+            ->limit(100)
+            ->get(['id', 'type', 'title', 'body', 'starts_at', 'ends_at', 'published_at']);
+
         return Inertia::render('campus/index', [
-            'posts' => DB::table('campus_posts')
-                ->where('tenant_id', $user->tenant_id)
-                ->orderByDesc('created_at')
-                ->limit(100)
-                ->get(['id', 'type', 'title', 'body', 'starts_at', 'ends_at', 'published_at']),
+            'posts' => $posts,
         ]);
     }
 

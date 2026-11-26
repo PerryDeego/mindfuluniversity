@@ -7,26 +7,66 @@ use App\Models\Course;
 use App\Models\CourseSection;
 use App\Models\Teacher;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class CourseController extends Controller
 {
-    public function index()
+    public function index(): Response
     {
-        $tenantId = Auth::user()->tenant_id;
+        /** @var User $user */
+        $user = Auth::user();
+        $tenantId = $user->tenant_id;
+        $teacher = Teacher::query()
+            ->where('tenant_id', $tenantId)
+            ->where('user_id', $user->id)
+            ->first();
+        $canManageCourseContent = $user->hasTenantPermission(TenantPermission::ManageCourseContent);
+        $canManageUsers = $user->hasTenantPermission(TenantPermission::ManageUsers);
+
         $courses = Course::query()
             ->where('tenant_id', $tenantId)
+            ->when(
+                ! $canManageUsers && $teacher !== null && ! $user->hasTenantPermission(TenantPermission::ViewStudents),
+                fn ($query) => $query->where(function ($q) use ($teacher, $tenantId) {
+                    $q->where('teacher_id', $teacher->teacher_id)
+                        ->orWhereHas('sections', fn ($s) => $s
+                            ->where('tenant_id', $tenantId)
+                            ->where('teacher_id', $teacher->teacher_id));
+                }),
+            )
             ->orderBy('course_name')
-            ->get();
+            ->get()
+            ->map(function (Course $course) use ($teacher, $canManageCourseContent, $canManageUsers, $tenantId) {
+                $canManageContent = $canManageCourseContent && (
+                    $canManageUsers || ($teacher !== null && (
+                        (int) $course->teacher_id === $teacher->teacher_id
+                        || CourseSection::query()
+                            ->where('tenant_id', $tenantId)
+                            ->where('course_id', $course->course_id)
+                            ->where('teacher_id', $teacher->teacher_id)
+                            ->exists()
+                    ))
+                );
+
+                return [
+                    'course_id' => $course->course_id,
+                    'course_name' => $course->course_name,
+                    'teacher_id' => $course->teacher_id,
+                    'credit_hours' => (float) $course->credit_hours,
+                    'can_manage_content' => $canManageContent,
+                ];
+            });
 
         return Inertia::render('course/index', [
             'courses' => $courses,
-            'canCreateCourse' => Auth::user()->hasTenantPermission(TenantPermission::CreateCourses),
-            'canUpdateCourse' => Auth::user()->hasTenantPermission(TenantPermission::UpdateCourses),
-            'canDeleteCourse' => Auth::user()->hasTenantPermission(TenantPermission::DeleteCourses),
+            'canCreateCourse' => $user->hasTenantPermission(TenantPermission::CreateCourses),
+            'canUpdateCourse' => $user->hasTenantPermission(TenantPermission::UpdateCourses),
+            'canDeleteCourse' => $user->hasTenantPermission(TenantPermission::DeleteCourses),
             'teachers' => Teacher::query()
                 ->where('tenant_id', $tenantId)
                 ->orderBy('last_name')
@@ -35,7 +75,7 @@ class CourseController extends Controller
         ]);
     }
 
-    public function show(int $id)
+    public function show(int $id): Response
     {
         /** @var User $user */
         $user = Auth::user();
@@ -70,7 +110,7 @@ class CourseController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $tenantId = Auth::user()->tenant_id;
         $validated = $request->validate([
@@ -80,7 +120,7 @@ class CourseController extends Controller
                 'integer',
                 Rule::exists('teachers', 'teacher_id')->where('tenant_id', $tenantId),
             ],
-            'credit_hours' => ['required', 'numeric', 'gt:0', 'max:30'],
+            'credit_hours' => ['sometimes', 'numeric', 'gt:0', 'max:30'],
         ]);
 
         $validated['tenant_id'] = $tenantId;
@@ -89,7 +129,7 @@ class CourseController extends Controller
         return redirect()->route('courses.index')->with('success', 'Course created successfully.');
     }
 
-    public function update(Request $request, int $id)
+    public function update(Request $request, int $id): RedirectResponse
     {
         $tenantId = Auth::user()->tenant_id;
         $validated = $request->validate([
@@ -99,7 +139,7 @@ class CourseController extends Controller
                 'integer',
                 Rule::exists('teachers', 'teacher_id')->where('tenant_id', $tenantId),
             ],
-            'credit_hours' => ['required', 'numeric', 'gt:0', 'max:30'],
+            'credit_hours' => ['sometimes', 'numeric', 'gt:0', 'max:30'],
         ]);
 
         $course = Course::query()
@@ -111,7 +151,7 @@ class CourseController extends Controller
         return redirect()->route('courses.index')->with('success', 'Course updated successfully.');
     }
 
-    public function destroy(int $id)
+    public function destroy(int $id): RedirectResponse
     {
         $course = Course::query()
             ->where('tenant_id', Auth::user()->tenant_id)

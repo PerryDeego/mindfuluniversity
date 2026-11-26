@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\TenantPermission;
 use App\Actions\Teams\CreateTeam;
+use App\Enums\TenantPermission;
 use App\Models\TenantRole;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -40,15 +40,19 @@ class UserController extends Controller
         $users = $canManageUsers
             ? User::query()
                 ->where('tenant_id', $actor->tenant_id)
-                ->with('tenantRole')
+                ->with('tenantRole.permissions')
                 ->orderBy('name')
-                ->get(['id', 'tenant_id', 'tenant_role_id', 'name', 'email'])
-                ->map(fn (User $user) => [
+                ->get(['id', 'tenant_id', 'tenant_role_id', 'name', 'email', 'is_active', 'deactivated_at'])
+                ->map(fn (User $user): array => [
                     'id' => $user->id,
                     'name' => $user->name,
                     'email' => $user->email,
                     'tenant_role_id' => $user->tenant_role_id,
                     'role_name' => $user->tenantRole?->name,
+                    'is_admin' => $user->tenantRole?->name === 'Administrator'
+                        || $user->hasTenantPermission(TenantPermission::ManageUsers),
+                    'is_active' => (bool) $user->is_active,
+                    'deactivated_at' => $user->deactivated_at?->toDateTimeString(),
                 ])
             : collect();
 
@@ -77,7 +81,10 @@ class UserController extends Controller
             ->findOrFail($userId);
 
         $newRole = isset($validated['tenant_role_id'])
-            ? TenantRole::query()->findOrFail($validated['tenant_role_id'])
+            ? TenantRole::query()
+                ->where('tenant_id', $actor->tenant_id)
+                ->whereKey($validated['tenant_role_id'])
+                ->firstOrFail()
             : null;
 
         if (
@@ -91,6 +98,7 @@ class UserController extends Controller
         }
 
         $user->update(['tenant_role_id' => $newRole?->id]);
+        $user->syncRoleProfile();
 
         return back()->with('success', 'User role updated.');
     }
@@ -118,6 +126,7 @@ class UserController extends Controller
                 'password' => $validated['password'],
             ]);
 
+            $user->syncRoleProfile();
             $this->createTeam->handle($user, $user->name."'s Team", isPersonal: true);
         });
 
@@ -193,6 +202,47 @@ class UserController extends Controller
         });
 
         return back()->with('success', 'Role deleted.');
+    }
+
+    public function toggleActive(Request $request, int $userId): RedirectResponse
+    {
+        $actor = Auth::user();
+        $validated = $request->validate([
+            'is_active' => ['required', 'boolean'],
+        ]);
+
+        $user = User::query()
+            ->where('tenant_id', $actor->tenant_id)
+            ->findOrFail($userId);
+
+        if ($user->id === $actor->id) {
+            return back()->withErrors(['is_active' => 'You cannot deactivate your own account.']);
+        }
+
+        $isActive = (bool) $validated['is_active'];
+
+        if (
+            ! $isActive &&
+            $user->hasTenantPermission(TenantPermission::ManageUsers) &&
+            ! User::query()
+                ->where('tenant_id', $actor->tenant_id)
+                ->where('is_active', true)
+                ->where('id', '!=', $user->id)
+                ->whereHas('tenantRole.permissions', fn ($query) => $query
+                    ->where('permission', TenantPermission::ManageUsers->value))
+                ->exists()
+        ) {
+            return back()->withErrors([
+                'is_active' => 'At least one active user must keep permission to manage users.',
+            ]);
+        }
+
+        $user->forceFill([
+            'is_active' => $isActive,
+            'deactivated_at' => $isActive ? null : now(),
+        ])->save();
+
+        return back()->with('success', $isActive ? 'User account activated.' : 'User account deactivated.');
     }
 
     /**

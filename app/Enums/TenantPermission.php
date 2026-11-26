@@ -40,6 +40,30 @@ enum TenantPermission: string
     case ManageCommunications = 'communications.manage';
     case ViewFinance = 'finance.view';
     case ManageFinance = 'finance.manage';
+    case ViewTuition = 'tuition.view';
+    case PayTuition = 'tuition.pay';
+    case UpdateLessonProgress = 'lesson-progress.update';
+    case ViewStudentProfile = 'student-profile.view';
+    case UpdateStudentProfile = 'student-profile.update';
+    case ViewHolds = 'holds.view';
+    case ManageHolds = 'holds.manage';
+    case ViewDocuments = 'documents.view';
+    case RequestDocuments = 'documents.request';
+    case ManageDocuments = 'documents.manage';
+    case ViewAdvising = 'advising.view';
+    case RequestAdvising = 'advising.request';
+    case ManageAdvising = 'advising.manage';
+    case ViewSupport = 'support.view';
+    case RequestSupport = 'support.request';
+    case ManageSupport = 'support.manage';
+    case ViewFinancialAid = 'financial-aid.view';
+    case ManageFinancialAid = 'financial-aid.manage';
+    case ViewPaymentPlans = 'payment-plans.view';
+    case ManagePaymentPlans = 'payment-plans.manage';
+    case ViewAttendance = 'attendance.view';
+    case ManageAttendance = 'attendance.manage';
+    case ViewMessages = 'messages.view';
+    case ManageMessages = 'messages.manage';
 
     public function label(): string
     {

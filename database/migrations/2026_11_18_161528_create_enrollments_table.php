@@ -17,7 +17,9 @@ return new class extends Migration
             $table->integer('student_id');
             $table->integer('course_id');
             $table->string('enrollment_status', 20)->default('active');
-            $table->date('enrollment_date')->useCurrent();
+            // Keep this portable across MySQL versions. Expression defaults
+            // such as CURRENT_DATE are not supported by older MySQL releases.
+            $table->date('enrollment_date')->nullable();
             $table->timestamp('created_at')->useCurrent();
         });
     }

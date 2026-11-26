@@ -2,16 +2,24 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Models\Concerns\BelongsToTenant;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property-read CourseSection|null $courseSection
+ */
 class Enrollment extends Model
 {
-    use HasFactory;
+    /** @use HasFactory<Factory> */
+    use BelongsToTenant, HasFactory;
 
     protected $table = 'enrollments';
+
     protected $primaryKey = 'enrollment_id';
+
     public $timestamps = false;
 
     protected $fillable = [

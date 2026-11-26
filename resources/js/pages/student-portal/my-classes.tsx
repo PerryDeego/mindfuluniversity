@@ -108,7 +108,7 @@ export default function MyClasses({ student, enrollments }: Props) {
                 </header>
 
                 {!student && (
-                    <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm">
+                    <div className="rounded-xl border border-gold/30 bg-gold/5 p-4 text-sm">
                         Your account is not linked to a student profile. Ask your administrator to link it.
                     </div>
                 )}
@@ -133,9 +133,9 @@ export default function MyClasses({ student, enrollments }: Props) {
                                         <h2 className="font-semibold">{enrollment.course_name}</h2>
                                         <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${
                                             enrollment.status === 'enrolled'
-                                                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                                                ? 'bg-gold/15 text-gold'
                                                 : enrollment.status === 'waitlisted'
-                                                  ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                                                  ? 'bg-crimson/15 text-crimson'
                                                   : 'bg-muted text-muted-foreground'
                                         }`}>
                                             {enrollment.status === 'waitlisted' ? 'Waitlisted' : enrollment.status}

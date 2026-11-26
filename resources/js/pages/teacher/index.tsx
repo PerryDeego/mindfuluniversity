@@ -127,12 +127,12 @@ export default function TeachersIndex({ teachers, users }: Props) {
             reverseButtons: true,
             buttonsStyling: false,
             customClass: {
-                popup: 'rounded-2xl border border-slate-200 bg-white text-slate-950 shadow-2xl dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100',
-                title: 'text-xl font-semibold text-slate-950 dark:text-slate-100',
-                htmlContainer: 'text-sm leading-6 text-slate-600 dark:text-slate-300',
+                popup: 'rounded-2xl border border-border bg-card text-foreground shadow-2xl',
+                title: 'text-xl font-semibold text-foreground',
+                htmlContainer: 'text-sm leading-6 text-muted-foreground',
                 actions: 'gap-2',
-                confirmButton: 'rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700',
-                cancelButton: 'rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:bg-slate-800',
+                confirmButton: 'rounded-md bg-crimson px-4 py-2 text-sm font-medium text-white hover:bg-crimson/90',
+                cancelButton: 'rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-muted',
             },
         });
 

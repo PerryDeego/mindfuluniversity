@@ -70,28 +70,28 @@ export default function ReportsIndex({ terms, filters, stats, deliveryModes, cou
 
     const statusSegments = [
         { label: 'Enrolled', value: stats.enrolled, color: 'bg-primary' },
-        { label: 'Waitlisted', value: stats.waitlisted, color: 'bg-amber-500' },
-        { label: 'Completed', value: stats.completed, color: 'bg-emerald-500' },
-        { label: 'Dropped', value: stats.dropped, color: 'bg-slate-400' },
+        { label: 'Waitlisted', value: stats.waitlisted, color: 'bg-gold' },
+        { label: 'Completed', value: stats.completed, color: 'bg-crimson' },
+        { label: 'Dropped', value: stats.dropped, color: 'bg-muted-foreground' },
     ];
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Reports & Analytics" />
             <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
-                <header className="flex flex-col justify-between gap-5 rounded-3xl bg-[#102c3b] p-6 text-white shadow-xl sm:flex-row sm:items-end sm:px-8 sm:py-7">
+                <header className="flex flex-col justify-between gap-5 rounded-3xl bg-gradient-to-r from-ink via-ink-raised to-crimson-soft p-6 text-white shadow-xl sm:flex-row sm:items-end sm:px-8 sm:py-7">
                     <div className="max-w-2xl">
-                        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-teal-100">
+                        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-gold">
                             <BarChart3 className="size-3.5" />
                             School insights
                         </div>
                         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Reports &amp; Analytics</h1>
-                        <p className="mt-2 text-sm leading-6 text-slate-200">
+                        <p className="mt-2 text-sm leading-6 text-white/80">
                             Understand enrollment, waitlist demand, teaching formats, and course participation across your school.
                         </p>
                     </div>
                     <div className="flex shrink-0 gap-2">
-                        <a href={exportUrl} className="print-hidden inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#e6bd70] px-4 text-sm font-semibold text-[#1f2b2c] transition hover:bg-[#f0ce8b]">
+                        <a href={exportUrl} className="print-hidden inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-gold px-4 text-sm font-semibold text-ink transition hover:bg-gold-soft">
                             <ArrowDownToLine className="size-4" />
                             Export enrollments
                         </a>
@@ -202,7 +202,7 @@ export default function ReportsIndex({ terms, filters, stats, deliveryModes, cou
                             ) : (
                                 <>
                                     <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-muted">
-                                        <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${stats.capacityUtilization}%` }} />
+                                        <div className="h-full rounded-full bg-gold transition-all" style={{ width: `${stats.capacityUtilization}%` }} />
                                     </div>
                                     <p className="mt-2 text-xs text-muted-foreground">Based on enrolled students in sections with a seat limit.</p>
                                 </>

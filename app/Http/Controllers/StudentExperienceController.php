@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TenantPermission;
 use App\Models\Enrollment;
-use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -14,17 +14,21 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class StudentExperienceController extends Controller
 {
-    public function index(): Response
+    public function index(): Response|RedirectResponse
     {
         /** @var User $user */
         $user = Auth::user();
-        $student = Student::query()
-            ->where('tenant_id', $user->tenant_id)
-            ->where('user_id', $user->id)
-            ->firstOrFail();
+        $student = $user->studentProfile();
+
+        if (! $student) {
+            return redirect()->route('my-classes.index')->withErrors([
+                'student' => 'Your account is not linked to a student profile. Please contact your school administrator.',
+            ]);
+        }
 
         $enrollments = Enrollment::query()
             ->where('tenant_id', $user->tenant_id)
@@ -45,127 +49,156 @@ class StudentExperienceController extends Controller
             ->filter();
         $sectionIds = $sections->pluck('id');
 
-        $assignments = DB::table('assignments as a')
-            ->join('course_sections as cs', function ($join) use ($user) {
-                $join->on('cs.id', '=', 'a.course_section_id')
-                    ->where('cs.tenant_id', '=', $user->tenant_id);
-            })
-            ->join('courses as c', function ($join) use ($user) {
-                $join->on('c.course_id', '=', 'cs.course_id')
-                    ->where('c.tenant_id', '=', $user->tenant_id);
-            })
-            ->leftJoin('assignment_submissions as sub', function ($join) use ($student, $user) {
-                $join->on('sub.assignment_id', '=', 'a.id')
-                    ->where('sub.student_id', '=', $student->student_id)
-                    ->where('sub.tenant_id', '=', $user->tenant_id);
-            })
-            ->where('a.tenant_id', $user->tenant_id)
-            ->whereIn('a.course_section_id', $sectionIds)
-            ->orderBy('a.due_at')
-            ->get([
-                'a.id',
-                'a.course_section_id',
-                'a.title',
-                'a.description',
-                'a.due_at',
-                'a.points_possible',
-                'a.weight_percent',
-                'c.course_name',
-                'sub.id as submission_id',
-                'sub.response',
-                'sub.file_path',
-                'sub.score',
-                'sub.teacher_feedback',
-                'sub.submitted_at',
-            ]);
+        $canViewGrades = $user->hasTenantPermission(TenantPermission::ViewGrades);
+        $canViewAssignments = $user->hasTenantPermission(TenantPermission::ViewAssignments);
+        $canViewSchedule = $user->hasTenantPermission(TenantPermission::ViewSchedule);
+        $canViewResources = $user->hasTenantPermission(TenantPermission::ViewResources);
+        $canViewCommunications = $user->hasTenantPermission(TenantPermission::ViewCommunications);
+        $canViewTuition = $user->hasTenantPermission(TenantPermission::ViewTuition);
 
-        $gradeBySection = $assignments
-            ->whereNotNull('score')
-            ->groupBy('course_section_id')
-            ->map(function ($items): ?float {
-                $weight = $items->sum(fn (object $item) => (float) $item->weight_percent);
-                if ($weight <= 0) {
-                    return null;
-                }
+        $assignments = collect();
+        if ($canViewAssignments) {
+            $assignments = DB::table('assignments as a')
+                ->join('course_sections as cs', function ($join) use ($user) {
+                    $join->on('cs.id', '=', 'a.course_section_id')
+                        ->where('cs.tenant_id', '=', $user->tenant_id);
+                })
+                ->join('courses as c', function ($join) use ($user) {
+                    $join->on('c.course_id', '=', 'cs.course_id')
+                        ->where('c.tenant_id', '=', $user->tenant_id);
+                })
+                ->leftJoin('assignment_submissions as sub', function ($join) use ($student, $user) {
+                    $join->on('sub.assignment_id', '=', 'a.id')
+                        ->where('sub.student_id', '=', $student->student_id)
+                        ->where('sub.tenant_id', '=', $user->tenant_id);
+                })
+                ->where('a.tenant_id', $user->tenant_id)
+                ->whereIn('a.course_section_id', $sectionIds)
+                ->orderBy('a.due_at')
+                ->get([
+                    'a.id',
+                    'a.course_section_id',
+                    'a.title',
+                    'a.description',
+                    'a.due_at',
+                    'a.points_possible',
+                    'a.weight_percent',
+                    'c.course_name',
+                    'sub.id as submission_id',
+                    'sub.response',
+                    'sub.file_path',
+                    'sub.score',
+                    'sub.teacher_feedback',
+                    'sub.submitted_at',
+                ]);
+        }
 
-                return round($items->sum(
-                    fn (object $item) => (float) $item->score / max((float) $item->points_possible, 1)
-                        * (float) $item->weight_percent,
-                ) / $weight * 100, 2);
+        $gradeBySection = collect();
+        $gradeScale = collect();
+        $grades = collect();
+        $completedCredits = 0.0;
+        $gpa = null;
+
+        if ($canViewGrades) {
+            $gradeBySection = $assignments
+                ->whereNotNull('score')
+                ->groupBy('course_section_id')
+                ->map(function ($items): ?float {
+                    $weight = $items->sum(fn ($item) => (float) $item->weight_percent);
+                    if ($weight <= 0) {
+                        return null;
+                    }
+
+                    return round($items->sum(
+                        fn ($item) => (float) $item->score / max((float) $item->points_possible, 1)
+                            * (float) $item->weight_percent,
+                    ) / $weight * 100, 2);
+                });
+
+            $gradeScale = DB::table('tenant_grading_scales')
+                ->where('tenant_id', $user->tenant_id)
+                ->orderByDesc('minimum_percent')
+                ->get();
+            $grades = $sections->map(function ($section) use ($gradeBySection, $gradeScale, $enrollments): array {
+                $course = $section->course;
+                $term = $section->academicTerm;
+                $average = $gradeBySection->get($section->id);
+                $scaleEntry = $average === null
+                    ? null
+                    : $gradeScale->first(fn ($entry) => $average >= (float) $entry->minimum_percent);
+                $fallbackScaleEntry = $gradeScale->last();
+                $fallbackLetter = $fallbackScaleEntry === null ? null : $fallbackScaleEntry->letter_grade;
+                $fallbackGpaPoints = $fallbackScaleEntry === null ? 0.0 : (float) $fallbackScaleEntry->gpa_points;
+
+                return [
+                    'section_id' => $section->id,
+                    'course' => $course->course_name,
+                    'term' => $term->name,
+                    'credits' => (float) $course->credit_hours,
+                    'average' => $average,
+                    'letter' => $scaleEntry === null
+                        ? ($average === null ? null : $fallbackLetter)
+                        : $scaleEntry->letter_grade,
+                    'gpa_points' => $scaleEntry === null
+                        ? $fallbackGpaPoints
+                        : (float) $scaleEntry->gpa_points,
+                    'status' => $enrollments->firstWhere('course_section_id', $section->id)?->enrollment_status,
+                ];
             });
 
-        $gradeScale = DB::table('tenant_grading_scales')
-            ->where('tenant_id', $user->tenant_id)
-            ->orderByDesc('minimum_percent')
-            ->get();
-        $grades = $sections->map(function ($section) use ($gradeBySection, $gradeScale, $enrollments) {
-            $average = $gradeBySection->get($section->id);
-            $scaleEntry = $average === null
-                ? null
-                : $gradeScale->first(fn (object $entry) => $average >= (float) $entry->minimum_percent);
-            $fallbackScaleEntry = $gradeScale->last();
+            $completedCredits = (float) $grades->where('status', 'completed')->sum('credits');
+            $gradedCourses = $grades->filter(fn (array $grade) => $grade['average'] !== null);
+            $gpaCredits = (float) $gradedCourses->sum('credits');
+            $gpa = $gpaCredits > 0
+                ? round($gradedCourses->sum(fn (array $grade) => $grade['credits'] * $grade['gpa_points']) / $gpaCredits, 2)
+                : null;
+        }
 
-            return [
-                'section_id' => $section->id,
-                'course' => $section->course?->course_name ?? 'Course',
-                'term' => $section->academicTerm?->name ?? 'Term',
-                'credits' => (float) ($section->course?->credit_hours ?? 3),
-                'average' => $average,
-                'letter' => $scaleEntry?->letter_grade ?? ($average === null ? null : $fallbackScaleEntry?->letter_grade),
-                'gpa_points' => $scaleEntry === null
-                    ? (float) ($fallbackScaleEntry?->gpa_points ?? 0)
-                    : (float) $scaleEntry->gpa_points,
-                'status' => $enrollments->firstWhere('course_section_id', $section->id)?->enrollment_status,
-            ];
-        });
-
-        $completedCredits = (float) $grades
-            ->where('status', 'completed')
-            ->sum('credits');
-        $gradedCourses = $grades->filter(fn (array $grade) => $grade['average'] !== null);
-        $gpaCredits = (float) $gradedCourses->sum('credits');
-        $gpa = $gpaCredits > 0
-            ? round($gradedCourses->sum(fn (array $grade) => $grade['credits'] * $grade['gpa_points']) / $gpaCredits, 2)
-            : null;
         $requiredCredits = (int) DB::table('tenants')
             ->where('tenant_id', $user->tenant_id)
             ->value('graduation_credits_required');
 
-        $resources = DB::table('course_resources as r')
-            ->join('course_sections as cs', function ($join) use ($user) {
-                $join->on('cs.id', '=', 'r.course_section_id')
-                    ->where('cs.tenant_id', '=', $user->tenant_id);
-            })
-            ->where('r.tenant_id', $user->tenant_id)
-            ->whereIn('r.course_section_id', $sectionIds)
-            ->orderBy('r.title')
-            ->get(['r.id', 'r.title', 'r.resource_type', 'r.external_url', 'r.course_section_id']);
+        $resources = collect();
+        if ($canViewResources) {
+            $resources = DB::table('course_resources as r')
+                ->join('course_sections as cs', function ($join) use ($user) {
+                    $join->on('cs.id', '=', 'r.course_section_id')
+                        ->where('cs.tenant_id', '=', $user->tenant_id);
+                })
+                ->where('r.tenant_id', $user->tenant_id)
+                ->whereIn('r.course_section_id', $sectionIds)
+                ->orderBy('r.title')
+                ->get(['r.id', 'r.title', 'r.resource_type', 'r.external_url', 'r.course_section_id']);
+        }
 
-        $payments = DB::table('student_payments')
-            ->where('tenant_id', $user->tenant_id)
-            ->select('invoice_id')
-            ->selectRaw('SUM(amount_cents) as paid_cents')
-            ->groupBy('invoice_id');
-        $invoices = DB::table('student_invoices as i')
-            ->leftJoinSub($payments, 'p', fn ($join) => $join->on('p.invoice_id', '=', 'i.id'))
-            ->where('i.tenant_id', $user->tenant_id)
-            ->where('i.student_id', $student->student_id)
-            ->orderBy('i.due_at')
-            ->select([
-                'i.invoice_number',
-                'i.description',
-                'i.amount_cents',
-                'i.due_at',
-                'p.paid_cents',
-            ])
-            ->get()
-            ->map(fn (object $invoice): array => [
-                'number' => $invoice->invoice_number,
-                'description' => Crypt::decryptString($invoice->description),
-                'amount_cents' => (int) $invoice->amount_cents,
-                'paid_cents' => min((int) ($invoice->paid_cents ?? 0), (int) $invoice->amount_cents),
-                'due_at' => $invoice->due_at,
-            ]);
+        $invoices = [];
+        if ($canViewTuition) {
+            $payments = DB::table('student_payments')
+                ->where('tenant_id', $user->tenant_id)
+                ->select('invoice_id')
+                ->selectRaw('SUM(amount_cents) as paid_cents')
+                ->groupBy('invoice_id');
+            $invoices = DB::table('student_invoices as i')
+                ->leftJoinSub($payments, 'p', fn ($join) => $join->on('p.invoice_id', '=', 'i.id'))
+                ->where('i.tenant_id', $user->tenant_id)
+                ->where('i.student_id', $student->student_id)
+                ->orderBy('i.due_at')
+                ->select([
+                    'i.invoice_number',
+                    'i.description',
+                    'i.amount_cents',
+                    'i.due_at',
+                    'p.paid_cents',
+                ])
+                ->get()
+                ->map(fn ($invoice): array => [
+                    'number' => $invoice->invoice_number,
+                    'description' => Crypt::decryptString($invoice->description),
+                    'amount_cents' => (int) $invoice->amount_cents,
+                    'paid_cents' => min((int) ($invoice->paid_cents ?? 0), (int) $invoice->amount_cents),
+                    'due_at' => $invoice->due_at,
+                ]);
+        }
 
         return Inertia::render('student-portal/experience', [
             'student' => [
@@ -179,7 +212,7 @@ class StudentExperienceController extends Controller
                 'gpa' => $gpa,
             ],
             'grades' => $grades,
-            'assignments' => $assignments->map(fn (object $assignment) => [
+            'assignments' => $assignments->map(fn ($assignment): array => [
                 'id' => (int) $assignment->id,
                 'section_id' => (int) $assignment->course_section_id,
                 'course' => $assignment->course_name,
@@ -193,18 +226,27 @@ class StudentExperienceController extends Controller
                     : Crypt::decryptString($assignment->teacher_feedback),
                 'submitted_at' => $assignment->submitted_at,
                 'has_file' => $assignment->file_path !== null,
+                'submission_id' => $assignment->submission_id === null ? null : (int) $assignment->submission_id,
+                'response' => $assignment->response === null ? null : Crypt::decryptString($assignment->response),
             ]),
-            'schedule' => $currentSections->map(fn ($section) => [
-                'course' => $section->course?->course_name ?? 'Course',
-                'teacher' => trim(($section->teacher?->first_name ?? '').' '.($section->teacher?->last_name ?? '')),
-                'term' => $section->academicTerm?->name ?? 'Term',
-                'days' => $section->schedule_days ?? [],
-                'start_time' => $section->start_time,
-                'end_time' => $section->end_time,
-                'room' => $section->room_number,
-                'exam_dates' => $section->exam_dates ?? [],
-            ]),
-            'resources' => $resources->map(fn (object $resource) => [
+            'schedule' => $canViewSchedule
+                ? $currentSections->map(function ($section): array {
+                    $scheduleDays = is_array($section->schedule_days) ? $section->schedule_days : [];
+                    $examDates = is_array($section->exam_dates) ? $section->exam_dates : [];
+
+                    return [
+                        'course' => $section->course->course_name,
+                        'teacher' => trim($section->teacher->first_name.' '.$section->teacher->last_name),
+                        'term' => $section->academicTerm->name,
+                        'days' => $scheduleDays,
+                        'start_time' => $section->start_time,
+                        'end_time' => $section->end_time,
+                        'room' => $section->room_number,
+                        'exam_dates' => $examDates,
+                    ];
+                })
+                : [],
+            'resources' => $resources->map(fn ($resource): array => [
                 'id' => (int) $resource->id,
                 'title' => $resource->title,
                 'type' => $resource->resource_type,
@@ -212,26 +254,31 @@ class StudentExperienceController extends Controller
                     ? null
                     : Crypt::decryptString($resource->external_url),
             ]),
-            'campusPosts' => DB::table('campus_posts')
-                ->where('tenant_id', $user->tenant_id)
-                ->whereNotNull('published_at')
-                ->where('published_at', '<=', now())
-                ->where(fn ($query) => $query->whereNull('ends_at')->orWhere('ends_at', '>=', now()))
-                ->orderByDesc('published_at')
-                ->limit(10)
-                ->get(['id', 'type', 'title', 'body', 'starts_at', 'ends_at']),
+            'campusPosts' => $canViewCommunications
+                ? DB::table('campus_posts')
+                    ->where('tenant_id', $user->tenant_id)
+                    ->whereNotNull('published_at')
+                    ->where('published_at', '<=', now())
+                    ->where(fn ($query) => $query->whereNull('ends_at')->orWhere('ends_at', '>=', now()))
+                    ->orderByDesc('published_at')
+                    ->limit(10)
+                    ->get(['id', 'type', 'title', 'body', 'starts_at', 'ends_at'])
+                : [],
             'invoices' => $invoices,
         ]);
     }
 
-    public function transcript(): Response
+    public function transcript(): Response|RedirectResponse
     {
         /** @var User $user */
         $user = Auth::user();
-        $student = Student::query()
-            ->where('tenant_id', $user->tenant_id)
-            ->where('user_id', $user->id)
-            ->firstOrFail();
+        $student = $user->studentProfile();
+
+        if (! $student) {
+            return redirect()->route('my-classes.index')->withErrors([
+                'student' => 'Your account is not linked to a student profile. Please contact your school administrator.',
+            ]);
+        }
         $enrollments = Enrollment::query()
             ->where('tenant_id', $user->tenant_id)
             ->where('student_id', $student->student_id)
@@ -262,23 +309,28 @@ class StudentExperienceController extends Controller
             ->where('tenant_id', $user->tenant_id)
             ->orderByDesc('minimum_percent')
             ->get();
-        $rows = $enrollments->map(function (Enrollment $enrollment) use ($averages, $scale) {
+        $rows = $enrollments->map(function (Enrollment $enrollment) use ($averages, $scale): array {
             $section = $enrollment->courseSection;
             $average = isset($averages[$section->id])
                 ? round((float) $averages[$section->id]->average, 2)
                 : null;
             $grade = $average === null
                 ? null
-                : $scale->first(fn (object $entry) => $average >= (float) $entry->minimum_percent);
+                : $scale->first(fn ($entry) => $average >= (float) $entry->minimum_percent);
+            $fallback = $scale->last();
+            $fallbackLetter = $fallback === null ? null : $fallback->letter_grade;
+            $fallbackGpaPoints = $fallback === null ? 0.0 : (float) $fallback->gpa_points;
 
             return [
-                'course' => $section->course?->course_name ?? 'Course',
-                'term' => $section->academicTerm?->name ?? 'Term',
-                'credits' => (float) ($section->course?->credit_hours ?? 3),
+                'course' => $section->course->course_name,
+                'term' => $section->academicTerm->name,
+                'credits' => (float) $section->course->credit_hours,
                 'status' => $enrollment->enrollment_status,
                 'average' => $average,
-                'letter' => $grade?->letter_grade ?? ($average === null ? null : $scale->last()?->letter_grade),
-                'gpa_points' => (float) ($grade?->gpa_points ?? $scale->last()?->gpa_points ?? 0),
+                'letter' => $grade === null
+                    ? ($average === null ? null : $fallbackLetter)
+                    : $grade->letter_grade,
+                'gpa_points' => $grade === null ? $fallbackGpaPoints : (float) $grade->gpa_points,
             ];
         });
         $gradedRows = $rows->filter(fn (array $row) => $row['average'] !== null);
@@ -303,10 +355,7 @@ class StudentExperienceController extends Controller
     {
         /** @var User $user */
         $user = Auth::user();
-        $student = Student::query()
-            ->where('tenant_id', $user->tenant_id)
-            ->where('user_id', $user->id)
-            ->firstOrFail();
+        $student = $user->studentProfileOrFail();
         $assignment = DB::table('assignments')
             ->where('tenant_id', $user->tenant_id)
             ->where('id', $assignmentId)
@@ -356,14 +405,14 @@ class StudentExperienceController extends Controller
                 'file_path' => $filePath,
                 'submitted_at' => now(),
                 'updated_at' => now(),
-                'created_at' => $submission?->created_at ?? now(),
+                'created_at' => $submission === null ? now() : $submission->created_at,
             ],
         );
 
         return back()->with('success', 'Your assignment has been submitted.');
     }
 
-    public function downloadResource(int $resourceId)
+    public function downloadResource(int $resourceId): RedirectResponse|StreamedResponse
     {
         /** @var User $user */
         $user = Auth::user();
@@ -373,10 +422,7 @@ class StudentExperienceController extends Controller
             ->first();
 
         abort_if($resource === null, 404);
-        $student = Student::query()
-            ->where('tenant_id', $user->tenant_id)
-            ->where('user_id', $user->id)
-            ->first();
+        $student = $user->studentProfile();
         $teacher = Teacher::query()
             ->where('tenant_id', $user->tenant_id)
             ->where('user_id', $user->id)

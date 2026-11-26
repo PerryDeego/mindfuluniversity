@@ -1,6 +1,7 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import {
     ArrowLeft,
+    ClipboardList,
     GraduationCap,
     Hash,
     Pencil,
@@ -44,6 +45,9 @@ interface Props {
 }
 
 export default function StudentsShow({ student, users }: Props) {
+    const permissions = usePage().props.auth.permissions ?? [];
+    const canUpdate = permissions.includes('students.update');
+    const canDelete = permissions.includes('students.delete');
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
     const studentId = student.student_id ?? student.id!;
@@ -115,24 +119,53 @@ export default function StudentsShow({ student, users }: Props) {
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-2 print-hidden">
+                    <div className="flex flex-wrap items-center gap-2 print-hidden">
                         <PrintButton />
-                        <button
-                            type="button"
-                            onClick={openEdit}
+                        {permissions.includes('grades.view') && (
+                            <Link
+                                href={`/students/${studentId}/progress`}
+                                className="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium shadow-xs transition-colors hover:bg-muted"
+                            >
+                                <GraduationCap className="size-4" />
+                                Academic progress
+                            </Link>
+                        )}
+                        {permissions.includes('assignments.view') && (
+                            <Link
+                                href={`/students/${studentId}/coursework`}
+                                className="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium shadow-xs transition-colors hover:bg-muted"
+                            >
+                                <ClipboardList className="size-4" />
+                                Coursework
+                            </Link>
+                        )}
+                        <Link
+                            href={`/students/${studentId}/services`}
                             className="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium shadow-xs transition-colors hover:bg-muted"
                         >
-                            <Pencil className="size-4" />
-                            Edit
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setIsDeleteOpen(true)}
-                            className="inline-flex h-9 items-center gap-2 rounded-md border border-destructive/30 bg-background px-3 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
-                        >
-                            <Trash2 className="size-4" />
-                            Delete
-                        </button>
+                            <ClipboardList className="size-4" />
+                            Services
+                        </Link>
+                        {canUpdate && (
+                            <button
+                                type="button"
+                                onClick={openEdit}
+                                className="inline-flex h-9 items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium shadow-xs transition-colors hover:bg-muted"
+                            >
+                                <Pencil className="size-4" />
+                                Edit
+                            </button>
+                        )}
+                        {canDelete && (
+                            <button
+                                type="button"
+                                onClick={() => setIsDeleteOpen(true)}
+                                className="inline-flex h-9 items-center gap-2 rounded-md border border-destructive/30 bg-background px-3 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
+                            >
+                                <Trash2 className="size-4" />
+                                Delete
+                            </button>
+                        )}
                     </div>
                 </div>
 
@@ -313,7 +346,7 @@ export default function StudentsShow({ student, users }: Props) {
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
-                        <button type="button" onClick={() => setIsDeleteOpen(false)} disabled={deleteForm.processing} className="h-9 rounded-md border px-4 text-sm font-medium text-slate-900 hover:bg-slate-100 disabled:opacity-50 dark:text-slate-100 dark:hover:bg-slate-800">
+                        <button type="button" onClick={() => setIsDeleteOpen(false)} disabled={deleteForm.processing} className="h-9 rounded-md border border-border px-4 text-sm font-medium text-foreground hover:bg-muted disabled:opacity-50">
                             Cancel
                         </button>
                         <button type="button" onClick={handleDelete} disabled={deleteForm.processing} className="h-9 rounded-md bg-destructive px-4 text-sm font-medium text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50">

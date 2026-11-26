@@ -15,9 +15,12 @@ class EnsureTenantPermission
     {
         $user = $request->user();
 
+        // When multiple permissions are listed, all of them are required.
+        // This keeps paired checks such as "students.view,grades.view" from
+        // granting access to anyone holding only one half of the pair.
         abort_unless(
             $user !== null &&
-                collect($permissions)->contains(
+                collect($permissions)->every(
                     fn (string $permission) => $user->hasTenantPermission($permission),
                 ),
             403,

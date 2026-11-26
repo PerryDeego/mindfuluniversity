@@ -18,10 +18,7 @@ class StudentPortalController extends Controller
     public function catalog(): Response
     {
         $user = Auth::user();
-        $student = Student::query()
-            ->where('tenant_id', $user->tenant_id)
-            ->where('user_id', $user->id)
-            ->first();
+        $student = $user->studentProfile();
 
         $now = now();
         $sections = CourseSection::query()
@@ -53,7 +50,10 @@ class StudentPortalController extends Controller
             ])
             ->orderBy('academic_term_id')
             ->get()
-            ->map(function (CourseSection $section) use ($student, $user) {
+            ->map(function (CourseSection $section) use ($student, $user): array {
+                $course = $section->course;
+                $teacher = $section->teacher;
+                $term = $section->academicTerm;
                 $enrollment = $student
                     ? $section->enrollments()
                         ->where('tenant_id', $user->tenant_id)
@@ -62,14 +62,39 @@ class StudentPortalController extends Controller
                         ->first()
                     : null;
 
+                $prerequisites = DB::table('course_prerequisites as cp')
+                    ->join('courses as required', function ($join) use ($user) {
+                        $join->on('required.course_id', '=', 'cp.prerequisite_course_id')
+                            ->where('required.tenant_id', '=', $user->tenant_id);
+                    })
+                    ->where('cp.course_id', $section->course_id)
+                    ->pluck('required.course_name')
+                    ->all();
+
+                $waitlistPosition = null;
+                if ($enrollment?->enrollment_status === 'waitlisted') {
+                    $waitlistPosition = DB::table('enrollments')
+                        ->where('tenant_id', $user->tenant_id)
+                        ->where('course_section_id', $section->id)
+                        ->where('enrollment_status', 'waitlisted')
+                        ->where(function ($query) use ($enrollment) {
+                            $query->where('created_at', '<', $enrollment->created_at)
+                                ->orWhere(function ($query) use ($enrollment) {
+                                    $query->where('created_at', $enrollment->created_at)
+                                        ->where('enrollment_id', '<', $enrollment->enrollment_id);
+                                });
+                        })
+                        ->count() + 1;
+                }
+
                 return [
                     'id' => $section->id,
-                    'course_name' => $section->course?->course_name,
-                    'credit_hours' => (float) ($section->course?->credit_hours ?? 3),
-                    'teacher_name' => trim(($section->teacher?->first_name ?? '').' '.($section->teacher?->last_name ?? '')),
-                    'term_name' => $section->academicTerm?->name,
-                    'term_start_date' => $section->academicTerm?->start_date?->toDateString(),
-                    'term_end_date' => $section->academicTerm?->end_date?->toDateString(),
+                    'course_name' => $course->course_name,
+                    'credit_hours' => (float) $course->credit_hours,
+                    'teacher_name' => trim($teacher->first_name.' '.$teacher->last_name),
+                    'term_name' => $term->name,
+                    'term_start_date' => $term->start_date?->toDateString(),
+                    'term_end_date' => $term->end_date?->toDateString(),
                     'section_name' => $section->section_name,
                     'delivery_mode' => $section->delivery_mode,
                     'schedule_days' => $section->schedule_days ?? [],
@@ -77,9 +102,11 @@ class StudentPortalController extends Controller
                     'end_time' => $section->end_time,
                     'meeting_url' => $section->meeting_url,
                     'max_capacity' => $section->max_capacity,
-                    'enrolled_count' => $section->enrolled_count,
-                    'waitlist_count' => $section->waitlist_count,
+                    'enrolled_count' => (int) $section->enrolled_count,
+                    'waitlist_count' => (int) $section->waitlist_count,
                     'enrollment_status' => $enrollment?->enrollment_status,
+                    'waitlist_position' => $waitlistPosition,
+                    'prerequisites' => $prerequisites,
                 ];
             });
 
@@ -95,10 +122,7 @@ class StudentPortalController extends Controller
     public function myClasses(): Response
     {
         $user = Auth::user();
-        $student = Student::query()
-            ->where('tenant_id', $user->tenant_id)
-            ->where('user_id', $user->id)
-            ->first();
+        $student = $user->studentProfile();
 
         $enrollments = $student
             ? Enrollment::query()
@@ -114,23 +138,32 @@ class StudentPortalController extends Controller
                 ])
                 ->orderByDesc('created_at')
                 ->get()
-                ->map(fn (Enrollment $enrollment) => [
-                    'id' => $enrollment->enrollment_id,
-                    'section_id' => $enrollment->courseSection?->id,
-                    'status' => $enrollment->enrollment_status,
-                    'course_name' => $enrollment->courseSection?->course?->course_name,
-                    'credit_hours' => (float) ($enrollment->courseSection?->course?->credit_hours ?? 3),
-                    'teacher_name' => trim(
-                        ($enrollment->courseSection?->teacher?->first_name ?? '').' '.
-                        ($enrollment->courseSection?->teacher?->last_name ?? ''),
-                    ),
-                    'term_name' => $enrollment->courseSection?->academicTerm?->name,
-                    'delivery_mode' => $enrollment->courseSection?->delivery_mode,
-                    'schedule_days' => $enrollment->courseSection?->schedule_days ?? [],
-                    'start_time' => $enrollment->courseSection?->start_time,
-                    'end_time' => $enrollment->courseSection?->end_time,
-                    'meeting_url' => $enrollment->courseSection?->meeting_url,
-                ])
+                ->map(function (Enrollment $enrollment): array {
+                    $section = $enrollment->courseSection;
+                    $course = $section?->course;
+                    $teacher = $section?->teacher;
+                    $term = $section?->academicTerm;
+                    $scheduleDays = $section !== null && is_array($section->schedule_days)
+                        ? $section->schedule_days
+                        : [];
+
+                    return [
+                        'id' => $enrollment->enrollment_id,
+                        'section_id' => $section?->id,
+                        'status' => $enrollment->enrollment_status,
+                        'course_name' => $course?->course_name,
+                        'credit_hours' => $section === null ? 3 : (float) $course->credit_hours,
+                        'teacher_name' => $section === null
+                            ? ''
+                            : trim($teacher->first_name.' '.$teacher->last_name),
+                        'term_name' => $term?->name,
+                        'delivery_mode' => $section?->delivery_mode,
+                        'schedule_days' => $scheduleDays,
+                        'start_time' => $section?->start_time,
+                        'end_time' => $section?->end_time,
+                        'meeting_url' => $section?->meeting_url,
+                    ];
+                })
             : collect();
 
         return Inertia::render('student-portal/my-classes', [
@@ -145,10 +178,7 @@ class StudentPortalController extends Controller
     public function enroll(int $sectionId): RedirectResponse
     {
         $user = Auth::user();
-        $student = Student::query()
-            ->where('tenant_id', $user->tenant_id)
-            ->where('user_id', $user->id)
-            ->first();
+        $student = $user->studentProfile();
 
         if (! $student) {
             return back()->withErrors([
@@ -227,10 +257,7 @@ class StudentPortalController extends Controller
     public function drop(int $enrollmentId): RedirectResponse
     {
         $user = Auth::user();
-        $student = Student::query()
-            ->where('tenant_id', $user->tenant_id)
-            ->where('user_id', $user->id)
-            ->firstOrFail();
+        $student = $user->studentProfileOrFail();
 
         $promoted = DB::transaction(function () use ($enrollmentId, $student, $user): bool {
             $enrollment = Enrollment::query()

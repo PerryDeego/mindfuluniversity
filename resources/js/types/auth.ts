@@ -10,9 +10,21 @@ export type User = {
     [key: string]: unknown;
 };
 
+export type StudentActionItems = {
+    holds: number;
+    bills: number;
+    documents: number;
+    messages: number;
+    total: number;
+};
+
 export type Auth = {
     user: User;
     permissions: string[];
+    role_name: string | null;
+    is_student: boolean;
+    is_teacher: boolean;
+    student_action_items: StudentActionItems;
 };
 
 

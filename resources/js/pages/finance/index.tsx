@@ -60,8 +60,8 @@ export default function FinanceIndex({ stats, projection, students, invoices, ca
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Financial reporting" />
             <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 sm:p-6">
-                <header className="flex flex-wrap items-end justify-between gap-4 rounded-3xl bg-[#102c3b] p-6 text-white shadow-xl">
-                    <div><p className="text-sm font-medium text-teal-100">Administration · Finance</p><h1 className="mt-1 text-2xl font-semibold">Financial reporting</h1><p className="mt-2 text-sm text-slate-200">Live collection, receivables, and payment activity across your school.</p></div>
+                <header className="flex flex-wrap items-end justify-between gap-4 rounded-3xl bg-gradient-to-r from-ink via-ink-raised to-crimson-soft p-6 text-white shadow-xl">
+                    <div><p className="text-sm font-medium text-gold">Administration · Finance</p><h1 className="mt-1 text-2xl font-semibold">Financial reporting</h1><p className="mt-2 text-sm text-white/80">Live collection, receivables, and payment activity across your school.</p></div>
                     <button type="button" onClick={() => window.print()} className="print-hidden inline-flex h-10 items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-4 text-sm font-semibold"><ArrowDownToLine className="size-4" />Print report</button>
                 </header>
 
@@ -77,7 +77,7 @@ export default function FinanceIndex({ stats, projection, students, invoices, ca
                     <article className="rounded-2xl border bg-card p-5 shadow-sm">
                         <div className="flex items-center justify-between"><p className="text-sm text-muted-foreground">Collection rate</p><Wallet className="size-5 text-primary" /></div>
                         <p className="mt-4 text-3xl font-semibold">{stats.collection_rate}%</p>
-                        <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${Math.min(100, stats.collection_rate)}%` }} /></div>
+                        <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-gold" style={{ width: `${Math.min(100, stats.collection_rate)}%` }} /></div>
                     </article>
                 </section>
 

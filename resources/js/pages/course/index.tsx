@@ -7,10 +7,10 @@ import type { BreadcrumbItem } from '@/types';
 
 interface Course {
     course_id: number;
-    tenant_id: number;
     course_name: string;
     teacher_id: number;
     credit_hours: number;
+    can_manage_content: boolean;
 }
 
 interface Teacher {
@@ -228,6 +228,15 @@ export default function CoursesIndex({ courses, teachers, canCreateCourse, canUp
                                                     >
                                                         <Eye className="size-4" />
                                                     </Link>
+                                                    {course.can_manage_content && (
+                                                        <Link
+                                                            href={`/courses/${course.course_id}/modules`}
+                                                            className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                                                            aria-label={`Manage content for ${course.course_name}`}
+                                                        >
+                                                            <BookOpen className="size-4" />
+                                                        </Link>
+                                                    )}
                                                     {canUpdateCourse && (
                                                         <button
                                                             type="button"
@@ -460,17 +469,17 @@ export default function CoursesIndex({ courses, teachers, canCreateCourse, canUp
                         role="alertdialog"
                         aria-modal="true"
                         aria-labelledby="delete-course-title"
-                        className="w-full max-w-md rounded-xl border bg-white p-6 text-slate-900 shadow-lg dark:bg-slate-950 dark:text-slate-100"
+                        className="w-full max-w-md rounded-xl border bg-card p-6 text-foreground shadow-lg"
                     >
                         <div className="flex items-start gap-3">
                             <AlertTriangle className="mt-0.5 size-5 shrink-0 text-destructive" />
                             <div>
-                                <h2 id="delete-course-title" className="text-lg font-semibold text-slate-950 dark:text-slate-100">
+                                <h2 id="delete-course-title" className="text-lg font-semibold text-foreground">
                                     Delete Course
                                 </h2>
-                                <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                                <p className="mt-2 text-sm text-muted-foreground">
                                     Are you sure you want to delete{' '}
-                                    <span className="font-semibold text-slate-950 dark:text-white">
+                                    <span className="font-semibold text-gold">
                                         {deletingCourse.course_name}
                                     </span>
                                     ? This action cannot be undone.
@@ -483,7 +492,7 @@ export default function CoursesIndex({ courses, teachers, canCreateCourse, canUp
                                 type="button"
                                 onClick={() => setDeletingCourse(null)}
                                 disabled={deleteForm.processing}
-                                className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-900 hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
+                                className="rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted disabled:opacity-50"
                             >
                                 Cancel
                             </button>
@@ -491,7 +500,7 @@ export default function CoursesIndex({ courses, teachers, canCreateCourse, canUp
                                 type="button"
                                 onClick={handleConfirmDelete}
                                 disabled={deleteForm.processing}
-                                className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                                className="rounded-md bg-crimson px-4 py-2 text-sm font-medium text-white hover:bg-crimson/90 disabled:opacity-50"
                             >
                                 {deleteForm.processing ? 'Deleting…' : 'Delete Course'}
                             </button>

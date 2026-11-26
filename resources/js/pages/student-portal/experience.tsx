@@ -16,6 +16,8 @@ interface Assignment {
     feedback: string | null;
     submitted_at: string | null;
     has_file: boolean;
+    submission_id: number | null;
+    response: string | null;
 }
 
 interface Props {
@@ -84,7 +86,7 @@ const money = (cents: number) => new Intl.NumberFormat(undefined, {
 
 function AssignmentCard({ assignment }: { assignment: Assignment }) {
     const form = useForm<{ response: string; file: File | null }>({
-        response: '',
+        response: assignment.response ?? '',
         file: null,
     });
 
@@ -113,44 +115,51 @@ function AssignmentCard({ assignment }: { assignment: Assignment }) {
                 {assignment.submitted_at ? ` · Submitted ${new Date(assignment.submitted_at).toLocaleString()}` : ''}
             </p>
             {assignment.feedback && (
-                <div className="mt-3 rounded-lg bg-emerald-500/5 p-3 text-sm">
+                <div className="mt-3 rounded-lg bg-gold/5 p-3 text-sm">
                     <p className="font-medium">Teacher feedback</p>
                     <p className="mt-1 text-muted-foreground">{assignment.feedback}</p>
                 </div>
             )}
-            {assignment.score === null && (
-                <form onSubmit={submit} className="mt-4 space-y-3 border-t pt-4">
-                    <label className="block text-sm font-medium">
-                        Your response
-                        <textarea
-                            value={form.data.response}
-                            onChange={(event) => form.setData('response', event.target.value)}
-                            rows={3}
-                            maxLength={10000}
-                            className="mt-1 w-full rounded-md border bg-background p-2 text-sm"
-                            placeholder="Write an answer or upload a file"
-                        />
-                    </label>
-                    <div className="flex flex-wrap items-center justify-between gap-3">
+            <form onSubmit={submit} className="mt-4 space-y-3 border-t pt-4">
+                <label className="block text-sm font-medium">
+                    {assignment.score === null ? 'Your response' : 'Submitted response'}
+                    <textarea
+                        value={form.data.response}
+                        onChange={(event) => form.setData('response', event.target.value)}
+                        rows={3}
+                        maxLength={10000}
+                        disabled={assignment.score !== null}
+                        className="mt-1 w-full rounded-md border bg-background p-2 text-sm disabled:opacity-70"
+                        placeholder="Write an answer or upload a file"
+                    />
+                </label>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    {assignment.score === null ? (
                         <input
                             type="file"
                             accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.jpg,.jpeg,.png"
                             onChange={(event) => form.setData('file', event.target.files?.[0] ?? null)}
                             className="max-w-full text-xs"
                         />
+                    ) : <span className="text-xs text-muted-foreground">Graded submissions cannot be changed.</span>}
+                    {assignment.score === null && (
                         <button
                             type="submit"
-                            disabled={form.processing || (!form.data.response.trim() && !form.data.file)}
+                            disabled={form.processing || (!form.data.response.trim() && !form.data.file && !assignment.has_file)}
                             className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
                         >
-                            {form.processing ? 'Submitting…' : 'Submit assignment'}
+                            {form.processing ? 'Saving…' : assignment.submitted_at ? 'Update submission' : 'Submit assignment'}
                         </button>
-                    </div>
-                    {form.errors.response && <p className="text-sm text-destructive">{form.errors.response}</p>}
-                    {form.errors.file && <p className="text-sm text-destructive">{form.errors.file}</p>}
-                </form>
+                    )}
+                </div>
+                {form.errors.response && <p className="text-sm text-destructive">{form.errors.response}</p>}
+                {form.errors.file && <p className="text-sm text-destructive">{form.errors.file}</p>}
+            </form>
+            {assignment.has_file && assignment.submission_id && (
+                <a href={`/submissions/${assignment.submission_id}/download`} className="mt-2 inline-block text-xs font-medium text-primary hover:underline">
+                    Download submitted file
+                </a>
             )}
-            {assignment.has_file && <p className="mt-2 text-xs text-muted-foreground">A file is included with your saved submission.</p>}
         </article>
     );
 }
@@ -167,14 +176,14 @@ export default function StudentExperience({
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Student center" />
             <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
-                <header className="flex flex-wrap items-end justify-between gap-4 rounded-3xl bg-[#102c3b] p-6 text-white shadow-xl sm:px-8">
+                <header className="flex flex-wrap items-end justify-between gap-4 rounded-3xl bg-gradient-to-r from-ink via-ink-raised to-crimson-soft p-6 text-white shadow-xl sm:px-8">
                     <div>
-                        <p className="text-sm font-medium text-teal-100">Student services · Grade {student.grade}</p>
+                        <p className="text-sm font-medium text-gold">Student services · Grade {student.grade}</p>
                         <h1 className="mt-1 text-2xl font-semibold tracking-tight">Welcome, {student.name}</h1>
-                        <p className="mt-2 text-sm text-slate-200">Your academics, schedule, learning materials, and campus updates in one place.</p>
+                        <p className="mt-2 text-sm text-white/80">Your academics, schedule, learning materials, and campus updates in one place.</p>
                     </div>
                     <div className="flex gap-2 print-hidden">
-                        <Link href="/catalog" className="inline-flex h-10 items-center rounded-lg bg-[#e6bd70] px-4 text-sm font-semibold text-[#1f2b2c]">
+                        <Link href="/catalog" className="inline-flex h-10 items-center rounded-lg bg-gold px-4 text-sm font-semibold text-ink">
                             Choose courses
                         </Link>
                         <Link href="/transcript" className="inline-flex h-10 items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-4 text-sm font-semibold text-white">Academic transcript</Link>

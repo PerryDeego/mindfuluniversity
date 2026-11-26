@@ -11,8 +11,16 @@ use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\GradingScaleController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StudentController;
+use App\Http\Controllers\StudentCourseworkController;
 use App\Http\Controllers\StudentExperienceController;
+use App\Http\Controllers\StudentMessageController;
 use App\Http\Controllers\StudentPortalController;
+use App\Http\Controllers\StudentProgressController;
+use App\Http\Controllers\StudentRecordsController;
+use App\Http\Controllers\StudentScheduleController;
+use App\Http\Controllers\StudentServicesStaffController;
+use App\Http\Controllers\StudentSupportController;
+use App\Http\Controllers\StudentTuitionController;
 use App\Http\Controllers\TeacherController;
 use App\Http\Controllers\Teams\TeamInvitationController;
 use App\Http\Controllers\TenantController;
@@ -42,6 +50,52 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/students', [StudentController::class, 'index'])->middleware('tenant.permission:students.view')->name('students.index');
     Route::get('/students/{id}', [StudentController::class, 'show'])->middleware('tenant.permission:students.view')->name('students.show');
+    // Staff (teachers/admins) may inspect a student's academic details.
+    // Financial data is intentionally never loaded by these controllers.
+    Route::get('/students/{studentId}/progress', [StudentProgressController::class, 'index'])
+        ->middleware('tenant.permission:students.view,grades.view')
+        ->whereNumber('studentId')
+        ->name('students.progress');
+    Route::get('/students/{studentId}/coursework', [StudentCourseworkController::class, 'index'])
+        ->middleware('tenant.permission:students.view,assignments.view')
+        ->whereNumber('studentId')
+        ->name('students.coursework');
+    Route::get('/students/{studentId}/services', [StudentServicesStaffController::class, 'show'])
+        ->middleware('tenant.permission:students.view')
+        ->whereNumber('studentId')
+        ->name('students.services');
+    Route::post('/students/{studentId}/holds', [StudentServicesStaffController::class, 'storeHold'])
+        ->middleware('tenant.permission:students.view,holds.manage')
+        ->whereNumber('studentId')
+        ->name('students.holds.store');
+    Route::patch('/students/{studentId}/holds/{holdId}/resolve', [StudentServicesStaffController::class, 'resolveHold'])
+        ->middleware('tenant.permission:students.view,holds.manage')
+        ->whereNumber(['studentId', 'holdId'])
+        ->name('students.holds.resolve');
+    Route::patch('/students/{studentId}/documents/{documentId}', [StudentServicesStaffController::class, 'updateDocumentRequest'])
+        ->middleware('tenant.permission:students.view,documents.manage')
+        ->whereNumber(['studentId', 'documentId'])
+        ->name('students.documents.update');
+    Route::post('/students/{studentId}/attendance', [StudentServicesStaffController::class, 'storeAttendance'])
+        ->middleware('tenant.permission:students.view,attendance.manage')
+        ->whereNumber('studentId')
+        ->name('students.attendance.store');
+    Route::patch('/students/{studentId}/advising/{requestId}', [StudentServicesStaffController::class, 'scheduleAdvising'])
+        ->middleware('tenant.permission:students.view,advising.manage')
+        ->whereNumber(['studentId', 'requestId'])
+        ->name('students.advising.update');
+    Route::patch('/students/{studentId}/support/{requestId}', [StudentServicesStaffController::class, 'respondSupport'])
+        ->middleware('tenant.permission:students.view,support.manage')
+        ->whereNumber(['studentId', 'requestId'])
+        ->name('students.support.update');
+    Route::post('/students/{studentId}/awards', [StudentServicesStaffController::class, 'storeAward'])
+        ->middleware('tenant.permission:students.view,financial-aid.manage')
+        ->whereNumber('studentId')
+        ->name('students.awards.store');
+    Route::post('/students/{studentId}/payment-plans', [StudentServicesStaffController::class, 'storePaymentPlan'])
+        ->middleware('tenant.permission:students.view,payment-plans.manage')
+        ->whereNumber('studentId')
+        ->name('students.payment-plans.store');
     Route::post('/students', [StudentController::class, 'store'])->middleware('tenant.permission:students.create')->name('students.store');
     Route::put('/students/{id}', [StudentController::class, 'update'])->middleware('tenant.permission:students.update')->name('students.update');
     Route::delete('/students/{id}', [StudentController::class, 'destroy'])->middleware('tenant.permission:students.delete')->name('students.destroy');
@@ -96,13 +150,16 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('tenant.permission:sections.manage')
         ->name('course-sections.destroy');
 
-    Route::get('/enrollments', [EnrollmentController::class, 'index'])->middleware('tenant.permission:enrollments.view')->name('enrollments.index');
-    Route::get('/enrollments/create', [EnrollmentController::class, 'create'])->middleware('tenant.permission:enrollments.create')->name('enrollments.create');
-    Route::get('/enrollments/{id}/edit', [EnrollmentController::class, 'edit'])->whereNumber('id')->middleware('tenant.permission:enrollments.update')->name('enrollments.edit');
-    Route::get('/enrollments/{id}', [EnrollmentController::class, 'show'])->whereNumber('id')->middleware('tenant.permission:enrollments.view')->name('enrollments.show');
-    Route::post('/enrollments', [EnrollmentController::class, 'store'])->middleware('tenant.permission:enrollments.create')->name('enrollments.store');
-    Route::put('/enrollments/{id}', [EnrollmentController::class, 'update'])->whereNumber('id')->middleware('tenant.permission:enrollments.update')->name('enrollments.update');
-    Route::delete('/enrollments/{id}', [EnrollmentController::class, 'destroy'])->whereNumber('id')->middleware('tenant.permission:enrollments.delete')->name('enrollments.destroy');
+    // Enrollment administration is staff-only. Students enroll and drop through
+    // the self-service catalog/classes routes, which remain scoped to their own
+    // student profile.
+    Route::get('/enrollments', [EnrollmentController::class, 'index'])->middleware('tenant.permission:students.view,enrollments.view')->name('enrollments.index');
+    Route::get('/enrollments/create', [EnrollmentController::class, 'create'])->middleware('tenant.permission:students.view,enrollments.create')->name('enrollments.create');
+    Route::get('/enrollments/{id}/edit', [EnrollmentController::class, 'edit'])->whereNumber('id')->middleware('tenant.permission:students.view,enrollments.update')->name('enrollments.edit');
+    Route::get('/enrollments/{id}', [EnrollmentController::class, 'show'])->whereNumber('id')->middleware('tenant.permission:students.view,enrollments.view')->name('enrollments.show');
+    Route::post('/enrollments', [EnrollmentController::class, 'store'])->middleware('tenant.permission:students.view,enrollments.create')->name('enrollments.store');
+    Route::put('/enrollments/{id}', [EnrollmentController::class, 'update'])->whereNumber('id')->middleware('tenant.permission:students.view,enrollments.update')->name('enrollments.update');
+    Route::delete('/enrollments/{id}', [EnrollmentController::class, 'destroy'])->whereNumber('id')->middleware('tenant.permission:students.view,enrollments.delete')->name('enrollments.destroy');
 
     Route::get('/catalog', [StudentPortalController::class, 'catalog'])
         ->middleware('tenant.permission:catalog.view')
@@ -119,6 +176,50 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/transcript', [StudentExperienceController::class, 'transcript'])
         ->middleware('tenant.permission:grades.view')
         ->name('student.transcript');
+    Route::get('/my-progress', [StudentProgressController::class, 'index'])
+        ->middleware('tenant.permission:grades.view')
+        ->name('student.progress');
+    Route::get('/my-schedule', [StudentScheduleController::class, 'index'])
+        ->middleware('tenant.permission:schedule.view')
+        ->name('student.schedule');
+    Route::get('/my-coursework', [StudentCourseworkController::class, 'index'])
+        ->middleware('tenant.permission:assignments.view')
+        ->name('student.coursework');
+    Route::get('/my-records', [StudentRecordsController::class, 'index'])
+        ->middleware('tenant.permission:student-profile.view')
+        ->name('student.records');
+    Route::patch('/my-records', [StudentRecordsController::class, 'updateProfile'])
+        ->middleware('tenant.permission:student-profile.update')
+        ->name('student.records.update');
+    Route::post('/my-records/documents', [StudentRecordsController::class, 'requestDocument'])
+        ->middleware('tenant.permission:documents.request')
+        ->name('student.records.documents.store');
+    Route::get('/my-support', [StudentSupportController::class, 'index'])
+        ->middleware('tenant.permission:support.view')
+        ->name('student.support');
+    Route::post('/my-support', [StudentSupportController::class, 'storeSupportRequest'])
+        ->middleware('tenant.permission:support.request')
+        ->name('student.support.store');
+    Route::post('/my-support/advising', [StudentSupportController::class, 'storeAdvisingRequest'])
+        ->middleware('tenant.permission:advising.request')
+        ->name('student.support.advising.store');
+    Route::get('/my-messages', [StudentMessageController::class, 'index'])
+        ->middleware('tenant.permission:messages.view')
+        ->name('student.messages');
+    Route::patch('/my-messages/{messageId}/read', [StudentMessageController::class, 'markRead'])
+        ->middleware('tenant.permission:messages.view')
+        ->whereNumber('messageId')
+        ->name('student.messages.read');
+    Route::post('/messages', [StudentMessageController::class, 'store'])
+        ->middleware('tenant.permission:messages.manage')
+        ->name('messages.store');
+    Route::get('/my-tuition', [StudentTuitionController::class, 'index'])
+        ->middleware('tenant.permission:tuition.view')
+        ->name('student.tuition');
+    Route::post('/my-tuition/invoices/{invoiceId}/payments', [StudentTuitionController::class, 'pay'])
+        ->middleware('tenant.permission:tuition.pay')
+        ->whereNumber('invoiceId')
+        ->name('student.tuition.payments.store');
     Route::post('/assignments/{assignmentId}/submissions', [StudentExperienceController::class, 'submit'])
         ->middleware('tenant.permission:assignments.submit')
         ->whereNumber('assignmentId')
@@ -160,7 +261,7 @@ Route::middleware(['auth'])->group(function () {
         ->whereNumber('invoiceId')
         ->name('finance.payments.store');
     Route::get('/campus', [CampusController::class, 'index'])
-        ->middleware('tenant.permission:communications.manage')
+        ->middleware('tenant.permission:communications.view')
         ->name('campus.index');
     Route::post('/campus', [CampusController::class, 'store'])
         ->middleware('tenant.permission:communications.manage')
@@ -182,7 +283,7 @@ Route::middleware(['auth'])->group(function () {
         ->middleware('tenant.permission:enrollments.view')
         ->name('my-classes.learn');
     Route::patch('/my-classes/{sectionId}/lessons/{lessonId}/progress', [CourseModuleController::class, 'updateProgress'])
-        ->middleware('tenant.permission:enrollments.view')
+        ->middleware('tenant.permission:lesson-progress.update')
         ->name('my-classes.lessons.progress');
 
     Route::get('/reports', [ReportController::class, 'index'])
@@ -201,6 +302,9 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('/users/{userId}/role', [UserController::class, 'assignRole'])
         ->middleware('tenant.permission:users.manage')
         ->name('users.role.update');
+    Route::patch('/users/{userId}/active', [UserController::class, 'toggleActive'])
+        ->middleware('tenant.permission:users.manage')
+        ->name('users.active.update');
     Route::post('/users/roles', [UserController::class, 'storeRole'])
         ->middleware('tenant.permission:roles.manage')
         ->name('users.roles.store');

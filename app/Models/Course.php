@@ -2,13 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Course extends Model
 {
-    use HasFactory;
+    /** @use HasFactory<Factory> */
+    use BelongsToTenant, HasFactory;
 
     protected $table = 'courses';
 
@@ -29,5 +32,13 @@ class Course extends Model
     public function modules(): HasMany
     {
         return $this->hasMany(CourseModule::class, 'course_id', 'course_id')->orderBy('position');
+    }
+
+    /**
+     * @return HasMany<CourseSection, $this>
+     */
+    public function sections(): HasMany
+    {
+        return $this->hasMany(CourseSection::class, 'course_id', 'course_id');
     }
 }

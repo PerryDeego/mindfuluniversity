@@ -28,6 +28,8 @@ interface CourseSection {
     enrolled_count: number;
     waitlist_count: number;
     enrollment_status: 'enrolled' | 'waitlisted' | null;
+    waitlist_position: number | null;
+    prerequisites: string[];
 }
 
 interface Props {
@@ -153,7 +155,7 @@ export default function Catalog({ student, sections }: Props) {
                 </header>
 
                 {!student && (
-                    <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm">
+                    <div className="rounded-xl border border-gold/30 bg-gold/5 p-4 text-sm">
                         <p className="font-medium">Your account is not linked to a student profile.</p>
                         <p className="mt-1 text-muted-foreground">
                             Ask your school administrator to link your account before enrolling.
@@ -259,11 +261,20 @@ export default function Catalog({ student, sections }: Props) {
                                                             : `${section.enrolled_count} / ${section.max_capacity} seats`}
                                                     </p>
                                                     <p className="text-xs text-muted-foreground">
-                                                        {isFull ? `${section.waitlist_count} on waitlist` : 'Seats available'}
+                                                        {section.waitlist_position !== null
+                                                            ? `You are #${section.waitlist_position} on the waitlist`
+                                                            : isFull ? `${section.waitlist_count} on waitlist` : 'Seats available'}
                                                     </p>
                                                 </div>
                                             </div>
                                         </div>
+
+                                        {section.prerequisites.length > 0 && (
+                                            <div className="mt-4 rounded-lg bg-muted/40 p-3 text-xs">
+                                                <p className="font-medium">Prerequisites</p>
+                                                <p className="mt-1 text-muted-foreground">{section.prerequisites.join(', ')}</p>
+                                            </div>
+                                        )}
                                     </div>
 
                                     <div className="flex items-center justify-between gap-3 border-t bg-muted/20 px-5 py-3">

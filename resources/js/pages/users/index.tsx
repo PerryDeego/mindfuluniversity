@@ -1,4 +1,4 @@
-import { Head, router, useForm } from '@inertiajs/react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { KeyRound, Plus, ShieldCheck, UserPlus, Users } from 'lucide-react';
 import Swal from 'sweetalert2';
 import 'sweetalert2/dist/sweetalert2.min.css';
@@ -11,6 +11,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { Switch } from '@/components/ui/switch';
 import AppLayout from '@/layouts/app-layout';
 import { index } from '@/routes/users';
 import type { BreadcrumbItem } from '@/types';
@@ -21,6 +22,9 @@ interface TenantUser {
     email: string;
     tenant_role_id: number | null;
     role_name: string | null;
+    is_admin: boolean;
+    is_active: boolean;
+    deactivated_at: string | null;
 }
 
 interface TenantRole {
@@ -138,6 +142,7 @@ export default function UsersIndex({
     canManageUsers,
     canManageRoles,
 }: Props) {
+    const { auth } = usePage<{ auth: { user: { id: number } } }>().props;
     const [isRoleDialogOpen, setIsRoleDialogOpen] = useState(false);
     const [isAccountDialogOpen, setIsAccountDialogOpen] = useState(false);
     const [editingRole, setEditingRole] = useState<TenantRole | null>(null);
@@ -341,15 +346,17 @@ export default function UsersIndex({
                                 <thead className="border-b bg-muted/50 text-muted-foreground">
                                     <tr>
                                         <th className="px-5 py-3 font-medium">User</th>
+                                        <th className="px-5 py-3 font-medium">Status</th>
                                         <th className="px-5 py-3 font-medium">Current role</th>
                                         <th className="px-5 py-3 font-medium">Assign role</th>
+                                        <th className="px-5 py-3 font-medium text-right">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y">
                                     {users.length === 0 ? (
                                         <tr>
                                             <td
-                                                colSpan={3}
+                                                colSpan={5}
                                                 className="px-5 py-10 text-center text-muted-foreground"
                                             >
                                                 No other users are registered with this school yet.
@@ -362,11 +369,47 @@ export default function UsersIndex({
                                                     <p className="font-medium">{user.name}</p>
                                                     <p className="text-muted-foreground">{user.email}</p>
                                                 </td>
+                                                <td className="px-5 py-3">
+                                                    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${user.is_active ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-destructive/10 text-destructive'}`}>
+                                                        {user.is_active ? 'Active' : 'Deactivated'}
+                                                    </span>
+                                                </td>
                                                 <td className="px-5 py-3 text-muted-foreground">
                                                     {user.role_name ?? 'No role'}
                                                 </td>
                                                 <td className="px-5 py-3">
                                                     <UserRoleSelect user={user} roles={roles} />
+                                                </td>
+                                                <td className="px-5 py-3">
+                                                    <div className="flex items-center justify-end gap-3">
+                                                        <span className="text-xs text-muted-foreground">
+                                                            {user.id === auth.user.id ? 'You' : user.is_active ? 'Enabled' : 'Disabled'}
+                                                        </span>
+                                                        <Switch
+                                                            checked={user.is_active}
+                                                            disabled={user.id === auth.user.id}
+                                                            aria-label={`${user.is_active ? 'Deactivate' : 'Activate'} ${user.name}`}
+                                                            onCheckedChange={(checked) => {
+                                                                router.patch(`/users/${user.id}/active`, { is_active: checked }, {
+                                                                    preserveScroll: true,
+                                                                    onSuccess: () => toast(checked ? 'User account activated' : 'User account deactivated'),
+                                                                    onError: (errors) => {
+                                                                        void Swal.fire({
+                                                                            title: 'Unable to update account',
+                                                                            text: (errors.is_active as string) || 'Please try again.',
+                                                                            icon: 'error',
+                                                                            confirmButtonText: 'Understood',
+                                                                            buttonsStyling: false,
+                                                                            customClass: {
+                                                                                popup: 'rounded-2xl border border-border bg-background text-foreground shadow-2xl',
+                                                                                confirmButton: 'rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground',
+                                                                            },
+                                                                        });
+                                                                    },
+                                                                });
+                                                            }}
+                                                        />
+                                                    </div>
                                                 </td>
                                             </tr>
                                         ))

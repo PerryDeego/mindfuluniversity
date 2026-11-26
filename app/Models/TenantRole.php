@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use App\Enums\TenantPermission;
+use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TenantRole extends Model
 {
+    use BelongsToTenant;
+
     protected $fillable = [
         'tenant_id',
         'name',
@@ -21,6 +24,115 @@ class TenantRole extends Model
         ];
     }
 
+    /**
+     * @return array<int, string>
+     */
+    public static function administratorPermissions(): array
+    {
+        return array_map(
+            fn (TenantPermission $permission) => $permission->value,
+            TenantPermission::cases(),
+        );
+    }
+
+    /**
+     * Students own their learning and payment actions, but never staff administration.
+     *
+     * @return array<int, string>
+     */
+    public static function studentPermissions(): array
+    {
+        return [
+            TenantPermission::ViewCatalog->value,
+            TenantPermission::ViewEnrollments->value,
+            TenantPermission::CreateEnrollments->value,
+            TenantPermission::DeleteEnrollments->value,
+            TenantPermission::ViewAssignments->value,
+            TenantPermission::SubmitAssignments->value,
+            TenantPermission::ViewGrades->value,
+            TenantPermission::ViewSchedule->value,
+            TenantPermission::ViewResources->value,
+            TenantPermission::ViewCommunications->value,
+            TenantPermission::ViewTuition->value,
+            TenantPermission::PayTuition->value,
+            TenantPermission::UpdateLessonProgress->value,
+            TenantPermission::ViewStudentProfile->value,
+            TenantPermission::UpdateStudentProfile->value,
+            TenantPermission::ViewHolds->value,
+            TenantPermission::ViewDocuments->value,
+            TenantPermission::RequestDocuments->value,
+            TenantPermission::ViewAdvising->value,
+            TenantPermission::RequestAdvising->value,
+            TenantPermission::ViewSupport->value,
+            TenantPermission::RequestSupport->value,
+            TenantPermission::ViewFinancialAid->value,
+            TenantPermission::ViewPaymentPlans->value,
+            TenantPermission::ViewAttendance->value,
+            TenantPermission::ViewMessages->value,
+        ];
+    }
+
+    /**
+     * Teachers get academic CRUD for their sections and read-only student records.
+     * Finance, tuition, user, role, and enrollment administration are excluded.
+     *
+     * @return array<int, string>
+     */
+    public static function teacherPermissions(): array
+    {
+        return [
+            TenantPermission::ViewStudents->value,
+            TenantPermission::ViewCourses->value,
+            TenantPermission::ManageCourseContent->value,
+            TenantPermission::ViewAssignments->value,
+            TenantPermission::ManageAssignments->value,
+            TenantPermission::ViewGrades->value,
+            TenantPermission::ManageGrades->value,
+            TenantPermission::ViewSchedule->value,
+            TenantPermission::ViewResources->value,
+            TenantPermission::ManageResources->value,
+            TenantPermission::ViewCommunications->value,
+            TenantPermission::ManageCommunications->value,
+            TenantPermission::ViewAttendance->value,
+            TenantPermission::ManageAttendance->value,
+            TenantPermission::ViewMessages->value,
+            TenantPermission::ManageMessages->value,
+            TenantPermission::ViewAdvising->value,
+            TenantPermission::ManageAdvising->value,
+            TenantPermission::ViewSupport->value,
+            TenantPermission::ManageSupport->value,
+        ];
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function financePermissions(): array
+    {
+        return [
+            TenantPermission::ViewFinance->value,
+            TenantPermission::ManageFinance->value,
+            TenantPermission::ViewFinancialAid->value,
+            TenantPermission::ManageFinancialAid->value,
+            TenantPermission::ViewPaymentPlans->value,
+            TenantPermission::ManagePaymentPlans->value,
+        ];
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public static function permissionsFor(string $roleName): array
+    {
+        return match ($roleName) {
+            'Administrator' => self::administratorPermissions(),
+            'Student' => self::studentPermissions(),
+            'Teacher' => self::teacherPermissions(),
+            'Finance' => self::financePermissions(),
+            default => [],
+        };
+    }
+
     public static function createAdministrator(int $tenantId): self
     {
         $role = self::create([
@@ -31,8 +143,8 @@ class TenantRole extends Model
 
         $role->permissions()->createMany(
             array_map(
-                fn (TenantPermission $permission) => ['permission' => $permission->value],
-                TenantPermission::cases(),
+                fn (string $permission) => ['permission' => $permission],
+                self::administratorPermissions(),
             ),
         );
 
@@ -47,18 +159,12 @@ class TenantRole extends Model
             'is_system' => true,
         ]);
 
-        $role->permissions()->createMany([
-            ['permission' => TenantPermission::ViewCatalog->value],
-            ['permission' => TenantPermission::ViewEnrollments->value],
-            ['permission' => TenantPermission::CreateEnrollments->value],
-            ['permission' => TenantPermission::DeleteEnrollments->value],
-            ['permission' => TenantPermission::ViewAssignments->value],
-            ['permission' => TenantPermission::SubmitAssignments->value],
-            ['permission' => TenantPermission::ViewGrades->value],
-            ['permission' => TenantPermission::ViewSchedule->value],
-            ['permission' => TenantPermission::ViewResources->value],
-            ['permission' => TenantPermission::ViewCommunications->value],
-        ]);
+        $role->permissions()->createMany(
+            array_map(
+                fn (string $permission) => ['permission' => $permission],
+                self::studentPermissions(),
+            ),
+        );
 
         return $role;
     }
@@ -71,17 +177,12 @@ class TenantRole extends Model
             'is_system' => true,
         ]);
 
-        $role->permissions()->createMany([
-            ['permission' => TenantPermission::ViewCourses->value],
-            ['permission' => TenantPermission::ManageCourseContent->value],
-            ['permission' => TenantPermission::ViewAssignments->value],
-            ['permission' => TenantPermission::ManageAssignments->value],
-            ['permission' => TenantPermission::ManageGrades->value],
-            ['permission' => TenantPermission::ViewSchedule->value],
-            ['permission' => TenantPermission::ViewResources->value],
-            ['permission' => TenantPermission::ManageResources->value],
-            ['permission' => TenantPermission::ViewCommunications->value],
-        ]);
+        $role->permissions()->createMany(
+            array_map(
+                fn (string $permission) => ['permission' => $permission],
+                self::teacherPermissions(),
+            ),
+        );
 
         return $role;
     }
@@ -94,10 +195,12 @@ class TenantRole extends Model
             'is_system' => true,
         ]);
 
-        $role->permissions()->createMany([
-            ['permission' => TenantPermission::ViewFinance->value],
-            ['permission' => TenantPermission::ManageFinance->value],
-        ]);
+        $role->permissions()->createMany(
+            array_map(
+                fn (string $permission) => ['permission' => $permission],
+                self::financePermissions(),
+            ),
+        );
 
         return $role;
     }

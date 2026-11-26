@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.1
+-- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
--- Host: localhost
--- Generation Time: Nov 18, 2026 at 11:42 PM
--- Server version: 10.4.28-MariaDB
--- PHP Version: 8.2.4
+-- Host: localhost:3306
+-- Generation Time: Nov 24, 2026 at 02:46 PM
+-- Server version: 8.0.46-37
+-- PHP Version: 8.4.28
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -18,1323 +18,8 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `elestats`
+-- Database: `dfcijhmy_mindful_university`
 --
-CREATE DATABASE IF NOT EXISTS `elestats` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE `elestats`;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `activity_log`
---
-
-CREATE TABLE `activity_log` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `log_name` varchar(255) DEFAULT NULL,
-  `description` text NOT NULL,
-  `subject_type` varchar(255) DEFAULT NULL,
-  `event` varchar(255) DEFAULT NULL,
-  `subject_id` bigint(20) UNSIGNED DEFAULT NULL,
-  `causer_type` varchar(255) DEFAULT NULL,
-  `causer_id` bigint(20) UNSIGNED DEFAULT NULL,
-  `properties` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`properties`)),
-  `batch_uuid` char(36) DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `buildings`
---
-
-CREATE TABLE `buildings` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `location_id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(191) NOT NULL,
-  `address` text DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `buildings`
---
-
-INSERT INTO `buildings` (`id`, `location_id`, `name`, `address`, `created_at`, `updated_at`) VALUES
-(1, 1, 'Office Tower A', '123 Main Street, New Kingston', '2025-10-26 10:17:59', '2025-10-26 06:09:46'),
-(2, 1, 'Shopping Mall B', '456 Commerce Avenue, New Kingston', '2025-10-26 10:17:59', '2025-10-26 06:09:46'),
-(3, 2, 'Residential Complex C', '789 King Street, Downtown Kingston', '2025-10-26 10:17:59', '2025-10-26 06:09:46'),
-(4, 3, 'Hotel Paradise', '321 Beach Road, Montego Bay', '2025-10-26 10:17:59', '2025-10-26 06:09:46'),
-(5, 4, 'Medical Center', '654 Health Lane, Mandeville', '2025-10-26 10:17:59', '2025-10-26 06:09:46');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `cache`
---
-
-CREATE TABLE `cache` (
-  `key` varchar(255) NOT NULL,
-  `value` mediumtext NOT NULL,
-  `expiration` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `cache`
---
-
-INSERT INTO `cache` (`key`, `value`, `expiration`) VALUES
-('elestats-cache-livewire-rate-limiter:16d36dff9abd246c67dfac3e63b993a169af77e6', 'i:3;', 1762227919),
-('elestats-cache-livewire-rate-limiter:16d36dff9abd246c67dfac3e63b993a169af77e6:timer', 'i:1762227919;', 1762227919);
-
--- --------------------------------------------------------
-
---
--- Table structure for table `cache_locks`
---
-
-CREATE TABLE `cache_locks` (
-  `key` varchar(255) NOT NULL,
-  `owner` varchar(255) NOT NULL,
-  `expiration` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `customer_buildings`
---
-
-CREATE TABLE `customer_buildings` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `user_id` bigint(20) UNSIGNED NOT NULL,
-  `building_id` bigint(20) UNSIGNED NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `customer_buildings`
---
-
-INSERT INTO `customer_buildings` (`id`, `user_id`, `building_id`, `created_at`, `updated_at`) VALUES
-(1, 1, 1, '2025-10-26 06:09:46', '2025-10-26 06:09:46'),
-(2, 1, 2, '2025-10-26 06:09:46', '2025-10-26 06:09:46'),
-(3, 2, 3, '2025-10-26 06:09:46', '2025-10-26 06:09:46');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `documents`
---
-
-CREATE TABLE `documents` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `document_type_id` bigint(20) UNSIGNED NOT NULL,
-  `file_path` varchar(191) NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `events`
---
-
-CREATE TABLE `events` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `user_id` bigint(20) UNSIGNED NOT NULL,
-  `event_type_id` bigint(20) UNSIGNED NOT NULL,
-  `start_date` date NOT NULL,
-  `end_date` date NOT NULL,
-  `status` varchar(191) NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `failed_jobs`
---
-
-CREATE TABLE `failed_jobs` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `uuid` varchar(255) NOT NULL,
-  `connection` text NOT NULL,
-  `queue` text NOT NULL,
-  `payload` longtext NOT NULL,
-  `exception` longtext NOT NULL,
-  `failed_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `faults`
---
-
-CREATE TABLE `faults` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `reported_by_id` bigint(20) UNSIGNED NOT NULL,
-  `building_id` bigint(20) UNSIGNED NOT NULL,
-  `machine_id` bigint(20) UNSIGNED NOT NULL,
-  `fault_type_id` bigint(20) UNSIGNED NOT NULL,
-  `date` date NOT NULL,
-  `status` enum('open','closed') NOT NULL DEFAULT 'open',
-  `description` text NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `faults`
---
-
-INSERT INTO `faults` (`id`, `reported_by_id`, `building_id`, `machine_id`, `fault_type_id`, `date`, `status`, `description`, `created_at`, `updated_at`) VALUES
-(1, 1, 2, 3, 4, '2025-10-25', 'open', 'Door not closing properly', '2025-10-26 06:09:46', '2025-10-26 06:09:46'),
-(2, 2, 3, 4, 2, '2025-10-24', 'closed', 'Intermittent power failure', '2025-10-26 06:09:46', '2025-10-26 06:09:46');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `feedback`
---
-
-CREATE TABLE `feedback` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `service_order_id` bigint(20) UNSIGNED NOT NULL,
-  `rating` tinyint(4) NOT NULL,
-  `comment` text DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `feedback`
---
-
-INSERT INTO `feedback` (`id`, `service_order_id`, `rating`, `comment`, `created_at`, `updated_at`) VALUES
-(1, 1, 5, 'Excellent service, technician was very professional', '2025-10-26 06:09:46', '2025-10-26 06:09:46');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `images`
---
-
-CREATE TABLE `images` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `imageable_type` varchar(191) DEFAULT NULL,
-  `imageable_id` bigint(20) UNSIGNED DEFAULT NULL,
-  `image_path` varchar(191) NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `images`
---
-
-INSERT INTO `images` (`id`, `imageable_type`, `imageable_id`, `image_path`, `created_at`, `updated_at`) VALUES
-(1, 'App\\Models\\Fault', 1, 'uploads/faults/door_issue_1.jpg', '2025-10-26 06:09:46', '2025-10-26 06:09:46'),
-(2, 'App\\Models\\Fault', 1, 'uploads/faults/door_issue_2.jpg', '2025-10-26 06:09:46', '2025-10-26 06:09:46');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `inventory`
---
-
-CREATE TABLE `inventory` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `supplier_id` bigint(20) UNSIGNED DEFAULT NULL,
-  `part_name` varchar(191) NOT NULL,
-  `part_number` varchar(191) DEFAULT NULL,
-  `description` text DEFAULT NULL,
-  `quantity_on_hand` int(11) NOT NULL DEFAULT 0,
-  `reorder_level` int(11) NOT NULL DEFAULT 5,
-  `unit_cost` decimal(10,2) DEFAULT NULL,
-  `sales_price` decimal(10,2) DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `inventory`
---
-
-INSERT INTO `inventory` (`id`, `supplier_id`, `part_name`, `part_number`, `description`, `quantity_on_hand`, `reorder_level`, `unit_cost`, `sales_price`, `created_at`, `updated_at`) VALUES
-(1, 1, 'Door Roller', 'DR-001', 'Standard elevator door roller', 50, 10, 25.50, NULL, '2025-10-26 06:09:46', '2025-10-26 06:09:46'),
-(2, 1, 'Button Panel', 'BP-002', 'Elevator button panel', 15, 5, 120.00, NULL, '2025-10-26 06:09:46', '2025-10-26 06:09:46'),
-(3, 2, 'Safety Light', 'SL-003', 'Emergency safety light', 30, 8, 45.75, NULL, '2025-10-26 06:09:46', '2025-10-26 06:09:46'),
-(4, 1, 'Main Drive Gear', 'DG-OTIS-1000', 'High-strength steel gear for main drive system. Fits Gen2 models.', 4, 5, 850.00, 1250.00, '2025-10-27 20:02:31', '2025-10-27 20:02:31'),
-(5, 2, 'Button Panel - 10 Floor', 'BP-SCH-10F', 'Complete car operating panel with 10 floor buttons and alarm.', 12, 10, 320.50, 485.00, '2025-10-27 20:02:31', '2025-10-27 20:02:31'),
-(6, 3, 'LED Safety Light', 'SL-TT-LED01', 'Energy-efficient LED light for elevator car interior.', 50, 20, 15.75, 28.50, '2025-10-27 20:02:31', '2025-10-27 20:02:31'),
-(7, 1, 'Door Roller Assembly', 'DR-OTIS-ASSY', 'Complete roller assembly for top and bottom of car door.', 25, 15, 45.00, 75.00, '2025-10-27 20:02:31', '2025-10-27 20:02:31'),
-(8, 2, 'Hydraulic Oil - 5 Gallon', 'HO-SCH-5G', 'Premium grade hydraulic fluid for modern elevator systems.', 8, 10, 120.00, 180.00, '2025-10-27 20:02:31', '2025-10-27 20:02:31'),
-(9, 3, 'Controller Board V3', 'CB-TT-V3', 'Microprocessor-based controller board for traction elevators.', 2, 2, 1500.00, 2200.00, '2025-10-27 20:02:31', '2025-10-27 20:02:31'),
-(10, 1, 'Brake Lining Set', 'BL-OTIS-SET', 'Set of brake linings for main motor brake.', 30, 25, 95.00, 145.00, '2025-10-27 20:02:31', '2025-10-27 20:02:31'),
-(11, 2, 'Emergency Stop Switch', 'ES-SCH-RED', 'Red mushroom-head emergency stop switch.', 40, 30, 22.00, 40.00, '2025-10-27 20:02:31', '2025-10-27 20:02:31'),
-(12, 3, 'Infrared Door Sensor', 'IR-TT-DOOR', 'Non-contact infrared sensor for automatic door reopening.', 18, 15, 55.00, 85.00, '2025-10-27 20:02:31', '2025-10-27 20:02:31'),
-(13, 1, 'Travel Cable - 50ft', 'TC-OTIS-50', 'Multi-core traveling cable for 10-story elevator run.', 6, 5, 450.00, 650.00, '2025-10-27 20:02:31', '2025-10-27 20:02:31'),
-(14, 1, 'Control Panel PCB', 'CP-OTIS-301', 'Main control circuit board for Gen2 elevators.', 3, 5, 450.00, 650.00, '2025-10-27 23:51:50', '2025-10-27 23:51:50'),
-(15, 2, 'Emergency Light Battery', 'BAT-TT-12V', '12V backup battery for emergency lights.', 20, 10, 18.50, 28.00, '2025-10-27 23:51:50', '2025-10-27 23:51:50'),
-(16, 3, 'Cable Gland Kit', 'CGK-SCH-4', 'Waterproofing gland for traveling cables.', 50, 20, 12.00, 22.50, '2025-10-27 23:51:50', '2025-10-27 23:51:50'),
-(17, 1, 'Motor Brake Shoe', 'BS-MIT-001', 'Brake shoe for Mitsubishi traction motors.', 8, 5, 95.00, 145.00, '2025-10-27 23:51:50', '2025-10-27 23:51:50'),
-(18, 2, 'Oil Filter', 'OF-KONE-5W', '5W oil filter for hydraulic systems.', 100, 25, 8.25, 15.00, '2025-10-27 23:51:50', '2025-10-27 23:51:50');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `invoices`
---
-
-CREATE TABLE `invoices` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `quote_id` bigint(20) UNSIGNED DEFAULT NULL,
-  `invoice_status_id` bigint(20) UNSIGNED NOT NULL,
-  `total_amount` decimal(10,2) NOT NULL DEFAULT 0.00,
-  `due_date` date NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `invoices`
---
-
-INSERT INTO `invoices` (`id`, `quote_id`, `invoice_status_id`, `total_amount`, `due_date`, `created_at`, `updated_at`) VALUES
-(6, 1, 1, 485.00, '2025-11-11', '2025-10-28 00:05:06', '2025-10-28 00:05:06'),
-(7, 2, 2, 2200.00, '2025-11-11', '2025-10-28 00:05:06', '2025-10-28 00:05:06'),
-(8, 3, 3, 3500.00, '2025-11-11', '2025-10-28 00:05:06', '2025-10-28 00:05:06'),
-(9, 4, 4, 1850.00, '2025-11-11', '2025-10-28 00:05:06', '2025-10-28 00:05:06'),
-(10, 5, 5, 950.00, '2025-11-26', '2025-10-28 00:05:06', '2025-10-28 00:05:06');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `invoice_items`
---
-
-CREATE TABLE `invoice_items` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `invoice_id` bigint(20) UNSIGNED NOT NULL,
-  `description` varchar(191) NOT NULL,
-  `quantity` int(11) NOT NULL,
-  `unit_price` decimal(10,2) NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `jobs`
---
-
-CREATE TABLE `jobs` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `queue` varchar(255) NOT NULL,
-  `payload` longtext NOT NULL,
-  `attempts` tinyint(3) UNSIGNED NOT NULL,
-  `reserved_at` int(10) UNSIGNED DEFAULT NULL,
-  `available_at` int(10) UNSIGNED NOT NULL,
-  `created_at` int(10) UNSIGNED NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `job_batches`
---
-
-CREATE TABLE `job_batches` (
-  `id` varchar(255) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `total_jobs` int(11) NOT NULL,
-  `pending_jobs` int(11) NOT NULL,
-  `failed_jobs` int(11) NOT NULL,
-  `failed_job_ids` longtext NOT NULL,
-  `options` mediumtext DEFAULT NULL,
-  `cancelled_at` int(11) DEFAULT NULL,
-  `created_at` int(11) NOT NULL,
-  `finished_at` int(11) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `locations`
---
-
-CREATE TABLE `locations` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(191) NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  `deleted_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `locations`
---
-
-INSERT INTO `locations` (`id`, `name`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 'New Kingston', '2025-10-26 10:17:59', '2025-10-26 06:09:46', NULL),
-(2, 'Downtown Kingston', '2025-10-26 10:17:59', '2025-10-26 06:09:46', NULL),
-(3, 'Montego Bay', '2025-10-26 10:17:59', '2025-10-26 06:09:46', NULL),
-(4, 'Mandeville', '2025-10-26 10:17:59', '2025-10-26 06:09:46', NULL),
-(5, 'Ocho Rios', '2025-10-26 10:17:59', '2025-10-26 06:09:46', NULL),
-(6, 'North Region', '2025-10-26 10:17:59', '2025-10-26 06:09:46', NULL),
-(7, 'South Region', '2025-10-26 10:17:59', '2025-10-26 06:09:46', NULL),
-(8, 'East Region', '2025-10-26 10:17:59', '2025-10-26 06:09:46', NULL),
-(9, 'West Region', '2025-10-26 10:17:59', '2025-10-26 06:09:46', NULL);
-
--- --------------------------------------------------------
-
---
--- Table structure for table `machine_numbers`
---
-
-CREATE TABLE `machine_numbers` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `building_id` bigint(20) UNSIGNED NOT NULL,
-  `machine_model_id` bigint(20) UNSIGNED NOT NULL,
-  `machine_no` varchar(191) NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `machine_numbers`
---
-
-INSERT INTO `machine_numbers` (`id`, `building_id`, `machine_model_id`, `machine_no`, `created_at`, `updated_at`) VALUES
-(1, 1, 1, 'OTIS-AXIS-001', '2025-10-27 21:51:59', '2025-10-27 21:51:59'),
-(2, 2, 2, 'SCHIN-PRIME-101', '2025-10-27 21:51:59', '2025-10-27 21:51:59'),
-(3, 3, 3, 'KONE-ENERGY-301', '2025-10-27 21:51:59', '2025-10-27 21:51:59'),
-(4, 4, 4, 'MITS-NEO-101', '2025-10-27 21:51:59', '2025-10-27 21:51:59'),
-(5, 5, 5, 'TK-ADVANTAGE-001', '2025-10-27 21:51:59', '2025-10-27 21:51:59'),
-(6, 1, 1, 'HYUNDAI-ULTRA-1', '2025-10-27 21:51:59', '2025-10-27 21:51:59'),
-(7, 2, 2, 'OTIS-X200', '2025-10-27 21:51:59', '2025-10-27 21:51:59'),
-(8, 3, 3, 'SCHIN-SUPER-202', '2025-10-27 21:51:59', '2025-10-27 21:51:59'),
-(9, 4, 4, 'KONE-PRIME-402', '2025-10-27 21:51:59', '2025-10-27 21:51:59'),
-(10, 5, 5, 'MITS-STAR-503', '2025-10-27 21:51:59', '2025-10-27 21:51:59'),
-(11, 1, 1, 'TK-ELITE-007', '2025-10-27 21:51:59', '2025-10-27 21:51:59'),
-(12, 2, 2, 'HYUNDAI-NOVA-8', '2025-10-27 21:51:59', '2025-10-27 21:51:59'),
-(13, 3, 3, 'OTIS-ZENITH-003', '2025-10-27 21:51:59', '2025-10-27 21:51:59'),
-(14, 4, 4, 'SCHIN-TECH-304', '2025-10-27 21:51:59', '2025-10-27 21:51:59'),
-(15, 5, 5, 'KONE-VISTA-505', '2025-10-27 21:51:59', '2025-10-27 21:51:59'),
-(16, 1, 1, 'MITS-PULSE-606', '2025-10-27 21:51:59', '2025-10-27 21:51:59'),
-(17, 2, 2, 'TK-ICON-009', '2025-10-27 21:51:59', '2025-10-27 21:51:59'),
-(18, 3, 3, 'HYUNDAI-OPTIC-10', '2025-10-27 21:51:59', '2025-10-27 21:51:59'),
-(19, 4, 4, 'OTIS-NEO-005', '2025-10-27 21:51:59', '2025-10-27 21:51:59'),
-(20, 5, 5, 'SCHIN-VORTEX-606', '2025-10-27 21:51:59', '2025-10-27 21:51:59');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `migrations`
---
-
-CREATE TABLE `migrations` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `migration` varchar(255) NOT NULL,
-  `batch` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `migrations`
---
-
-INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
-(1, '0001_01_01_000000_create_users_table', 1),
-(2, '0001_01_01_000001_create_cache_table', 1),
-(3, '0001_01_01_000002_create_jobs_table', 1),
-(4, '2025_10_14_202450_add_filament_columns_to_users_table', 1),
-(5, '2025_10_14_202540_add_filament_features_to_existing_tables', 1),
-(6, '2025_10_15_023837_create_audits_table', 1),
-(7, '2025_10_15_024004_create_security_logs_table', 1),
-(8, '2025_10_15_030345_add_security_permissions', 1),
-(9, '2025_10_15_234146_create_admins_table', 1),
-(10, '2025_10_26_034653_add_deleted_at_to_security_logs_table', 1),
-(11, '2025_10_14_204016_create_permission_tables', 2),
-(12, '2026_01_04_063609_create_activity_log_table', 33),
-(13, '2026_01_04_063609_create_buildings_table', 33),
-(14, '2026_01_04_063609_create_cache_table', 33),
-(15, '2026_01_04_063609_create_cache_locks_table', 33),
-(16, '2026_01_04_063609_create_customer_buildings_table', 33),
-(17, '2026_01_04_063609_create_documents_table', 33),
-(18, '2026_01_04_063609_create_events_table', 33),
-(19, '2026_01_04_063609_create_failed_jobs_table', 33),
-(20, '2026_01_04_063609_create_faults_table', 33),
-(21, '2026_01_04_063609_create_feedback_table', 33),
-(22, '2026_01_04_063609_create_images_table', 33),
-(23, '2026_01_04_063609_create_inventory_table', 33),
-(24, '2026_01_04_063609_create_invoice_items_table', 33),
-(25, '2026_01_04_063609_create_invoices_table', 33),
-(26, '2026_01_04_063609_create_job_batches_table', 33),
-(27, '2026_01_04_063609_create_jobs_table', 33),
-(28, '2026_01_04_063609_create_locations_table', 33),
-(29, '2026_01_04_063609_create_machine_numbers_table', 33),
-(30, '2026_01_04_063609_create_model_has_roles_table', 33),
-(31, '2026_01_04_063609_create_notifications_table', 33),
-(32, '2026_01_04_063609_create_pending_parts_table', 33),
-(33, '2026_01_04_063609_create_permissions_table', 33),
-(34, '2026_01_04_063609_create_quote_items_table', 33),
-(35, '2026_01_04_063609_create_quotes_table', 33),
-(36, '2026_01_04_063609_create_role_has_permissions_table', 33),
-(37, '2026_01_04_063609_create_roles_table', 33),
-(38, '2026_01_04_063609_create_service_numbers_table', 33),
-(39, '2026_01_04_063609_create_service_orders_table', 33),
-(40, '2026_01_04_063609_create_sessions_table', 33),
-(41, '2026_01_04_063609_create_suppliers_table', 33),
-(42, '2026_01_04_063609_create_tools_table', 33),
-(43, '2026_01_04_063609_create_users_table', 33),
-(44, '2026_01_04_064215_create_activity_log_table', 34),
-(45, '2026_01_04_064215_create_buildings_table', 34),
-(46, '2026_01_04_064215_create_cache_table', 34),
-(47, '2026_01_04_064215_create_cache_locks_table', 34),
-(48, '2026_01_04_064215_create_customer_buildings_table', 34),
-(49, '2026_01_04_064215_create_documents_table', 34),
-(50, '2026_01_04_064215_create_events_table', 34),
-(51, '2026_01_04_064215_create_failed_jobs_table', 34),
-(52, '2026_01_04_064215_create_faults_table', 34),
-(53, '2026_01_04_064215_create_feedback_table', 34),
-(54, '2026_01_04_064215_create_images_table', 34),
-(55, '2026_01_04_064215_create_inventory_table', 34),
-(56, '2026_01_04_064215_create_invoice_items_table', 34),
-(57, '2026_01_04_064215_create_invoices_table', 34),
-(58, '2026_01_04_064215_create_job_batches_table', 34),
-(59, '2026_01_04_064215_create_jobs_table', 34),
-(60, '2026_01_04_064215_create_locations_table', 34),
-(61, '2026_01_04_064215_create_machine_numbers_table', 34),
-(62, '2026_01_04_064215_create_model_has_permissions_table', 34),
-(63, '2026_01_04_064215_create_model_has_roles_table', 34),
-(64, '2026_01_04_064215_create_notifications_table', 34),
-(65, '2026_01_04_064215_create_pending_parts_table', 34),
-(66, '2026_01_04_064215_create_permissions_table', 34),
-(67, '2026_01_04_064215_create_quote_items_table', 34),
-(68, '2026_01_04_064215_create_quotes_table', 34),
-(69, '2026_01_04_064215_create_role_has_permissions_table', 34),
-(70, '2026_01_04_064215_create_roles_table', 34),
-(71, '2026_01_04_064215_create_service_numbers_table', 34),
-(72, '2026_01_04_064215_create_service_orders_table', 34),
-(73, '2026_01_04_064215_create_sessions_table', 34),
-(74, '2026_01_04_064215_create_suppliers_table', 34),
-(75, '2026_01_04_064215_create_tools_table', 34),
-(76, '2026_01_04_064215_create_users_table', 34);
-
--- --------------------------------------------------------
-
---
--- Table structure for table `model_has_permissions`
---
-
-CREATE TABLE `model_has_permissions` (
-  `permission_id` int(10) UNSIGNED NOT NULL,
-  `model_type` varchar(255) NOT NULL,
-  `model_id` bigint(20) UNSIGNED NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `model_has_roles`
---
-
-CREATE TABLE `model_has_roles` (
-  `role_id` bigint(20) UNSIGNED NOT NULL,
-  `model_type` varchar(255) NOT NULL,
-  `model_id` bigint(20) UNSIGNED NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `model_has_roles`
---
-
-INSERT INTO `model_has_roles` (`role_id`, `model_type`, `model_id`) VALUES
-(1, 'App\\Models\\Admin', 1),
-(5, 'App\\Models\\User', 1);
-
--- --------------------------------------------------------
-
---
--- Table structure for table `notifications`
---
-
-CREATE TABLE `notifications` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `user_id` bigint(20) UNSIGNED NOT NULL,
-  `notification_type_id` bigint(20) UNSIGNED NOT NULL,
-  `message` text NOT NULL,
-  `is_read` tinyint(1) NOT NULL DEFAULT 0,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pending_parts`
---
-
-CREATE TABLE `pending_parts` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `machine_id` bigint(20) UNSIGNED NOT NULL,
-  `inventory_id` bigint(20) UNSIGNED NOT NULL,
-  `status_id` bigint(20) UNSIGNED NOT NULL,
-  `date_identified` date NOT NULL,
-  `date_ordered` date DEFAULT NULL,
-  `date_received` date DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `pending_parts`
---
-
-INSERT INTO `pending_parts` (`id`, `machine_id`, `inventory_id`, `status_id`, `date_identified`, `date_ordered`, `date_received`, `created_at`, `updated_at`) VALUES
-(6, 1, 1, 1, '2025-10-26', NULL, NULL, '2025-10-27 22:06:19', '2025-10-27 22:06:19'),
-(7, 2, 2, 2, '2025-10-22', '2025-10-24', NULL, '2025-10-27 22:06:19', '2025-10-27 22:06:19'),
-(8, 3, 3, 3, '2025-10-17', '2025-10-20', NULL, '2025-10-27 22:06:19', '2025-10-27 22:06:19'),
-(9, 4, 4, 4, '2025-10-15', '2025-10-19', NULL, '2025-10-27 22:06:19', '2025-10-27 22:06:19'),
-(10, 5, 5, 5, '2025-10-12', '2025-10-20', '2025-10-25', '2025-10-27 22:06:19', '2025-10-27 22:06:19'),
-(11, 6, 9, 6, '2025-10-07', '2025-10-12', '2025-10-26', '2025-10-27 22:06:19', '2025-10-27 22:06:19'),
-(12, 7, 13, 7, '2025-10-23', '2025-10-25', NULL, '2025-10-27 22:06:19', '2025-10-27 22:06:19'),
-(13, 8, 7, 8, '2025-10-24', NULL, NULL, '2025-10-27 22:06:19', '2025-10-27 22:06:19'),
-(14, 9, 11, 10, '2025-10-21', NULL, NULL, '2025-10-27 22:06:19', '2025-10-27 22:06:19'),
-(15, 10, 8, 9, '2025-10-19', '2025-10-22', '2025-10-26', '2025-10-27 22:06:19', '2025-10-27 22:06:19');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `permissions`
---
-
-CREATE TABLE `permissions` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `guard_name` varchar(255) NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `permissions`
---
-
-INSERT INTO `permissions` (`id`, `name`, `guard_name`, `created_at`, `updated_at`) VALUES
-(1, 'manage-users', 'admin', '2025-10-26 06:01:28', '2025-10-26 06:09:46'),
-(2, 'manage-roles-permissions', 'admin', '2025-10-26 06:01:28', '2025-10-26 06:09:46'),
-(3, 'manage-service-orders', 'admin', '2025-10-26 06:01:28', '2025-10-26 06:09:46'),
-(4, 'manage-faults', 'admin', '2025-10-26 06:01:28', '2025-10-26 06:09:46'),
-(5, 'manage-inventory', 'admin', '2025-10-26 06:01:28', '2025-10-26 06:09:46'),
-(6, 'manage-invoicing', 'admin', '2025-10-26 06:01:28', '2025-10-26 06:09:46'),
-(7, 'view-customer-portal', 'admin', '2025-10-26 06:01:28', '2025-10-26 06:09:46'),
-(8, 'access-admin-panel', 'admin', '2025-10-26 06:01:28', '2025-10-26 06:09:46'),
-(9, 'view-audit-logs', 'admin', '2025-10-26 06:01:28', '2025-10-26 06:09:46'),
-(10, 'view-security-logs', 'admin', '2025-10-26 06:01:28', '2025-10-26 06:09:46'),
-(11, 'manage-2fa', 'admin', '2025-10-26 06:01:28', '2025-10-26 06:09:46'),
-(12, 'manage-security-settings', 'admin', '2025-10-26 06:01:28', '2025-10-26 06:09:46'),
-(13, 'view_any_customer_service_order', 'web', '2025-11-04 07:11:47', '2025-11-04 07:11:47'),
-(14, 'view_customer_service_order', 'web', '2025-11-04 07:11:47', '2025-11-04 07:11:47');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `quotes`
---
-
-CREATE TABLE `quotes` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `user_id` bigint(20) UNSIGNED NOT NULL,
-  `building_id` bigint(20) UNSIGNED NOT NULL,
-  `customer_name` varchar(191) NOT NULL,
-  `quote_status_id` bigint(20) UNSIGNED NOT NULL,
-  `total_amount` decimal(10,2) NOT NULL DEFAULT 0.00,
-  `valid_until` date DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `quotes`
---
-
-INSERT INTO `quotes` (`id`, `user_id`, `building_id`, `customer_name`, `quote_status_id`, `total_amount`, `valid_until`, `created_at`, `updated_at`) VALUES
-(1, 1, 1, 'John Customer', 1, 1250.00, '2025-11-26', '2025-10-27 23:51:33', '2025-10-27 23:51:33'),
-(2, 1, 2, 'John Customer', 3, 485.00, '2025-11-26', '2025-10-27 23:51:33', '2025-10-28 06:39:29'),
-(3, 2, 3, 'Jane Customer', 3, 2200.00, '2025-11-26', '2025-10-27 23:51:33', '2025-10-27 23:51:33'),
-(4, 1, 4, 'John Customer', 4, 3500.00, '2025-11-26', '2025-10-27 23:51:33', '2025-10-27 23:51:33'),
-(5, 2, 5, 'Jane Customer', 5, 1850.00, '2025-11-26', '2025-10-27 23:51:33', '2025-10-27 23:51:33');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `quote_items`
---
-
-CREATE TABLE `quote_items` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `quote_id` bigint(20) UNSIGNED NOT NULL,
-  `description` varchar(191) NOT NULL,
-  `quantity` int(11) NOT NULL,
-  `unit_price` decimal(10,2) NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `roles`
---
-
-CREATE TABLE `roles` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `guard_name` varchar(255) NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `roles`
---
-
-INSERT INTO `roles` (`id`, `name`, `guard_name`, `created_at`, `updated_at`) VALUES
-(1, 'Super-admin', 'admin', '2025-10-26 06:01:28', '2025-10-26 06:09:46'),
-(2, 'Technician', 'admin', '2025-10-26 06:01:28', '2025-10-26 06:09:46'),
-(3, 'Customer', 'admin', '2025-10-26 06:01:28', '2025-10-26 06:09:46'),
-(4, 'System-admin', 'admin', '2025-10-26 06:01:28', '2025-10-26 06:09:46'),
-(5, 'customer', 'web', '2025-11-04 07:54:05', '2025-11-04 07:54:05');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `role_has_permissions`
---
-
-CREATE TABLE `role_has_permissions` (
-  `permission_id` bigint(20) UNSIGNED NOT NULL,
-  `role_id` bigint(20) UNSIGNED NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `role_has_permissions`
---
-
-INSERT INTO `role_has_permissions` (`permission_id`, `role_id`) VALUES
-(1, 1),
-(1, 4),
-(2, 1),
-(2, 4),
-(3, 1),
-(3, 2),
-(3, 4),
-(4, 1),
-(4, 2),
-(4, 4),
-(5, 1),
-(5, 2),
-(5, 4),
-(6, 1),
-(6, 4),
-(7, 1),
-(7, 3),
-(7, 4),
-(8, 1),
-(8, 2),
-(8, 4);
-
--- --------------------------------------------------------
-
---
--- Table structure for table `service_numbers`
---
-
-CREATE TABLE `service_numbers` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `service_no` varchar(191) NOT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `service_orders`
---
-
-CREATE TABLE `service_orders` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `order_no` int(10) UNSIGNED NOT NULL,
-  `assigned_to_id` bigint(20) UNSIGNED DEFAULT NULL,
-  `building_id` bigint(20) UNSIGNED NOT NULL,
-  `machine_id` bigint(20) UNSIGNED NOT NULL,
-  `service_type_id` bigint(20) UNSIGNED NOT NULL,
-  `status_id` bigint(20) UNSIGNED NOT NULL,
-  `date` date NOT NULL,
-  `start_time` time DEFAULT NULL,
-  `end_time` time DEFAULT NULL,
-  `work_description` text NOT NULL,
-  `technician_notes` text DEFAULT NULL,
-  `customer_signature_path` varchar(191) DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `service_orders`
---
-
-INSERT INTO `service_orders` (`id`, `order_no`, `assigned_to_id`, `building_id`, `machine_id`, `service_type_id`, `status_id`, `date`, `start_time`, `end_time`, `work_description`, `technician_notes`, `customer_signature_path`, `created_at`, `updated_at`) VALUES
-(1, 1001, NULL, 1, 1, 1, 1, '2025-10-26', NULL, NULL, 'Monthly maintenance check', NULL, NULL, '2025-10-26 06:09:46', '2025-10-26 06:09:46'),
-(2, 1002, NULL, 2, 3, 2, 1, '2025-10-26', NULL, NULL, 'Emergency repair - door not closing properly', NULL, NULL, '2025-10-26 06:09:46', '2025-10-26 06:09:46'),
-(3, 1003, NULL, 3, 4, 3, 1, '2025-11-02', NULL, NULL, 'Annual safety inspection', NULL, NULL, '2025-10-26 06:09:46', '2025-10-26 06:09:46');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `sessions`
---
-
-CREATE TABLE `sessions` (
-  `id` varchar(255) NOT NULL,
-  `user_id` bigint(20) UNSIGNED DEFAULT NULL,
-  `ip_address` varchar(45) DEFAULT NULL,
-  `user_agent` text DEFAULT NULL,
-  `payload` longtext NOT NULL,
-  `last_activity` int(11) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `sessions`
---
-
-INSERT INTO `sessions` (`id`, `user_id`, `ip_address`, `user_agent`, `payload`, `last_activity`) VALUES
-('cBBkdbYstYNcuBNO93H7XWLFF7cboucqgdiw3dHC', NULL, '127.0.0.1', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36', 'YTo2OntzOjY6Il90b2tlbiI7czo0MDoiWFR1ZEF3eUM0aFY3S2xLQ085WUxCSGRkRXduVU1iNHltcldQMUY2QSI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzY6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9jdXN0b21lci9sb2dpbiI7czo1OiJyb3V0ZSI7czoyODoiZmlsYW1lbnQuY3VzdG9tZXIuYXV0aC5sb2dpbiI7fXM6MzoidXJsIjthOjE6e3M6ODoiaW50ZW5kZWQiO3M6MzA6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9jdXN0b21lciI7fXM6NTI6ImxvZ2luX2FkbWluXzU5YmEzNmFkZGMyYjJmOTQwMTU4MGYwMTRjN2Y1OGVhNGUzMDk4OWQiO2k6MTtzOjE5OiJwYXNzd29yZF9oYXNoX2FkbWluIjtzOjYwOiIkMnkkMTIkUy5UOUgwWFlpY1ZLYWRyb1N5Y1dKZXBLNHhEOHg2UjJJYThtS2xkWjFORVZBclU3NkNsZW0iO30=', 1762227865),
-('IhN0DWfjzXrAayvbsjQyTZ71PDRGQiDmAeHmA6yu', NULL, NULL, '', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiZWtBZGg1TExWeDA4Q1Y2c1NIYUR2UmkxbFZoOGhqdERjRFJaUXExbSI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6ODoiaHR0cDovLzoiO3M6NToicm91dGUiO047fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fX0=', 1790440483),
-('nLWZEKt27NUIcYibdUgfLENpoKFNyjvtMx6v0DHv', NULL, NULL, '', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiYmRCY01tTkN2ZURRdG1UMEFYaXlIdGx0QWFhSk5LaEY3OUV2R3YxWSI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6ODoiaHR0cDovLzoiO3M6NToicm91dGUiO047fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fX0=', 1790439113),
-('RQ85LX871lv2MlmiB5KeLAflu159fOHujFgGRbeP', NULL, '::1', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Code/1.139.1 Chrome/150.0.7871.250 Electron/43.6.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiZlJtU3hGSlBPSDdYTzViOHBmM0pmU3M0bFRPbzBWVVZrbGNPOXJQSSI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzM6Imh0dHA6Ly9sb2NhbGhvc3Q6ODAwMC9hZG1pbi9sb2dpbiI7czo1OiJyb3V0ZSI7czoyNToiZmlsYW1lbnQuYWRtaW4uYXV0aC5sb2dpbiI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fX0=', 1790441003),
-('U9cBWv4n5s2TrNnAh6qPAQogZIkdZA2yksj2Ivop', NULL, '::1', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36', 'YTozOntzOjY6Il90b2tlbiI7czo0MDoiY2FTVm1FSThvZkN0TWRqUUNpY2pmUWhGd0R4RnZjOXdmaWt2dXVuayI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6MzM6Imh0dHA6Ly9sb2NhbGhvc3Q6ODAwMC9hZG1pbi9sb2dpbiI7czo1OiJyb3V0ZSI7czoyNToiZmlsYW1lbnQuYWRtaW4uYXV0aC5sb2dpbiI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fX0=', 1790441429);
-
--- --------------------------------------------------------
-
---
--- Table structure for table `suppliers`
---
-
-CREATE TABLE `suppliers` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(191) NOT NULL,
-  `contact_person` varchar(191) DEFAULT NULL,
-  `email` varchar(191) DEFAULT NULL,
-  `phone` varchar(20) DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `suppliers`
---
-
-INSERT INTO `suppliers` (`id`, `name`, `contact_person`, `email`, `phone`, `created_at`, `updated_at`) VALUES
-(1, 'Elevator Parts Inc.', 'John Smith', 'john@elevatorparts.com', '+1-555-123-4567', '2025-10-26 06:09:46', '2025-10-26 06:09:46'),
-(2, 'Safety Supplies Co.', 'Jane Doe', 'jane@safetysupplies.com', '+1-555-987-6543', '2025-10-26 06:09:46', '2025-10-26 06:09:46'),
-(3, 'Tech Tools Ltd.', 'Bob Johnson', 'bob@techtools.com', '+1-555-456-7890', '2025-10-26 06:09:46', '2025-10-26 06:09:46');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `tools`
---
-
-CREATE TABLE `tools` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `user_id` bigint(20) UNSIGNED NOT NULL,
-  `building_id` bigint(20) UNSIGNED DEFAULT NULL,
-  `tool_type_id` bigint(20) UNSIGNED NOT NULL,
-  `assigned_to` varchar(191) NOT NULL,
-  `assigned_date` date NOT NULL,
-  `return_date` date DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `users`
---
-
-CREATE TABLE `users` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `email` varchar(255) NOT NULL,
-  `email_verified_at` timestamp NULL DEFAULT NULL,
-  `password` varchar(255) NOT NULL,
-  `remember_token` varchar(100) DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL,
-  `deleted_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `users`
---
-
-INSERT INTO `users` (`id`, `name`, `email`, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 'John Customer', 'john@example.com', NULL, '$2y$10$LDald5jw4nHJghZKJDEcweDJr2eT8WA6YuwVpZhqX/Z7QubMtd7aS', NULL, '2025-10-26 06:09:46', '2025-10-26 06:09:46', NULL),
-(2, 'Jane Customer', 'jane@example.com', NULL, '$2y$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', NULL, '2025-10-26 06:09:46', '2025-10-26 06:09:46', NULL);
-
---
--- Indexes for dumped tables
---
-
---
--- Indexes for table `activity_log`
---
-ALTER TABLE `activity_log`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `activity_log_subject_type_subject_id_index` (`subject_type`,`subject_id`),
-  ADD KEY `activity_log_causer_type_causer_id_index` (`causer_type`,`causer_id`);
-
---
--- Indexes for table `buildings`
---
-ALTER TABLE `buildings`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `buildings_location_id_foreign` (`location_id`);
-
---
--- Indexes for table `cache`
---
-ALTER TABLE `cache`
-  ADD PRIMARY KEY (`key`);
-
---
--- Indexes for table `cache_locks`
---
-ALTER TABLE `cache_locks`
-  ADD PRIMARY KEY (`key`);
-
---
--- Indexes for table `customer_buildings`
---
-ALTER TABLE `customer_buildings`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `customer_buildings_user_id_foreign` (`user_id`),
-  ADD KEY `customer_buildings_building_id_foreign` (`building_id`);
-
---
--- Indexes for table `documents`
---
-ALTER TABLE `documents`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `documents_document_type_id_foreign` (`document_type_id`);
-
---
--- Indexes for table `events`
---
-ALTER TABLE `events`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `events_user_id_foreign` (`user_id`),
-  ADD KEY `events_event_type_id_foreign` (`event_type_id`);
-
---
--- Indexes for table `failed_jobs`
---
-ALTER TABLE `failed_jobs`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `failed_jobs_uuid_unique` (`uuid`);
-
---
--- Indexes for table `faults`
---
-ALTER TABLE `faults`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `faults_reported_by_id_foreign` (`reported_by_id`),
-  ADD KEY `faults_building_id_foreign` (`building_id`),
-  ADD KEY `faults_machine_id_foreign` (`machine_id`),
-  ADD KEY `faults_fault_type_id_foreign` (`fault_type_id`);
-
---
--- Indexes for table `feedback`
---
-ALTER TABLE `feedback`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `feedback_service_order_id_foreign` (`service_order_id`);
-
---
--- Indexes for table `images`
---
-ALTER TABLE `images`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `images_imageable_type_imageable_id_index` (`imageable_type`,`imageable_id`);
-
---
--- Indexes for table `inventory`
---
-ALTER TABLE `inventory`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `inventory_supplier_id_foreign` (`supplier_id`);
-
---
--- Indexes for table `invoices`
---
-ALTER TABLE `invoices`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `invoices_invoice_status_id_foreign` (`invoice_status_id`);
-
---
--- Indexes for table `invoice_items`
---
-ALTER TABLE `invoice_items`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `invoice_items_invoice_id_foreign` (`invoice_id`);
-
---
--- Indexes for table `jobs`
---
-ALTER TABLE `jobs`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `jobs_queue_index` (`queue`);
-
---
--- Indexes for table `job_batches`
---
-ALTER TABLE `job_batches`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `locations`
---
-ALTER TABLE `locations`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `machine_numbers`
---
-ALTER TABLE `machine_numbers`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `machine_numbers_building_id_foreign` (`building_id`),
-  ADD KEY `machine_numbers_machine_model_id_foreign` (`machine_model_id`);
-
---
--- Indexes for table `migrations`
---
-ALTER TABLE `migrations`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `model_has_permissions`
---
-ALTER TABLE `model_has_permissions`
-  ADD PRIMARY KEY (`permission_id`,`model_id`,`model_type`);
-
---
--- Indexes for table `model_has_roles`
---
-ALTER TABLE `model_has_roles`
-  ADD PRIMARY KEY (`role_id`,`model_id`,`model_type`),
-  ADD KEY `model_has_roles_model_id_model_type_index` (`model_id`,`model_type`);
-
---
--- Indexes for table `notifications`
---
-ALTER TABLE `notifications`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `notifications_user_id_foreign` (`user_id`),
-  ADD KEY `notifications_notification_type_id_foreign` (`notification_type_id`);
-
---
--- Indexes for table `pending_parts`
---
-ALTER TABLE `pending_parts`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `pending_parts_machine_id_foreign` (`machine_id`),
-  ADD KEY `pending_parts_inventory_id_foreign` (`inventory_id`),
-  ADD KEY `pending_parts_status_id_foreign` (`status_id`);
-
---
--- Indexes for table `permissions`
---
-ALTER TABLE `permissions`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `permissions_name_guard_name_unique` (`name`,`guard_name`);
-
---
--- Indexes for table `quotes`
---
-ALTER TABLE `quotes`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `quotes_user_id_foreign` (`user_id`),
-  ADD KEY `quotes_building_id_foreign` (`building_id`),
-  ADD KEY `quotes_quote_status_id_foreign` (`quote_status_id`);
-
---
--- Indexes for table `quote_items`
---
-ALTER TABLE `quote_items`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `quote_items_quote_id_foreign` (`quote_id`);
-
---
--- Indexes for table `roles`
---
-ALTER TABLE `roles`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `roles_name_guard_name_unique` (`name`,`guard_name`);
-
---
--- Indexes for table `role_has_permissions`
---
-ALTER TABLE `role_has_permissions`
-  ADD PRIMARY KEY (`permission_id`,`role_id`),
-  ADD KEY `role_has_permissions_role_id_foreign` (`role_id`);
-
---
--- Indexes for table `service_numbers`
---
-ALTER TABLE `service_numbers`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `service_orders`
---
-ALTER TABLE `service_orders`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `service_orders_assigned_to_id_foreign` (`assigned_to_id`),
-  ADD KEY `service_orders_building_id_foreign` (`building_id`),
-  ADD KEY `service_orders_machine_id_foreign` (`machine_id`),
-  ADD KEY `service_orders_service_type_id_foreign` (`service_type_id`),
-  ADD KEY `service_orders_status_id_foreign` (`status_id`);
-
---
--- Indexes for table `sessions`
---
-ALTER TABLE `sessions`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `sessions_user_id_index` (`user_id`),
-  ADD KEY `sessions_last_activity_index` (`last_activity`);
-
---
--- Indexes for table `suppliers`
---
-ALTER TABLE `suppliers`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `tools`
---
-ALTER TABLE `tools`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `tools_user_id_foreign` (`user_id`),
-  ADD KEY `tools_building_id_foreign` (`building_id`),
-  ADD KEY `tools_tool_type_id_foreign` (`tool_type_id`);
-
---
--- Indexes for table `users`
---
-ALTER TABLE `users`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `users_email_unique` (`email`);
-
---
--- AUTO_INCREMENT for dumped tables
---
-
---
--- AUTO_INCREMENT for table `activity_log`
---
-ALTER TABLE `activity_log`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `buildings`
---
-ALTER TABLE `buildings`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
-
---
--- AUTO_INCREMENT for table `customer_buildings`
---
-ALTER TABLE `customer_buildings`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- AUTO_INCREMENT for table `documents`
---
-ALTER TABLE `documents`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `events`
---
-ALTER TABLE `events`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `failed_jobs`
---
-ALTER TABLE `failed_jobs`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `faults`
---
-ALTER TABLE `faults`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
-
---
--- AUTO_INCREMENT for table `feedback`
---
-ALTER TABLE `feedback`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
-
---
--- AUTO_INCREMENT for table `images`
---
-ALTER TABLE `images`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
-
---
--- AUTO_INCREMENT for table `inventory`
---
-ALTER TABLE `inventory`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
-
---
--- AUTO_INCREMENT for table `invoices`
---
-ALTER TABLE `invoices`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
-
---
--- AUTO_INCREMENT for table `invoice_items`
---
-ALTER TABLE `invoice_items`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `jobs`
---
-ALTER TABLE `jobs`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `locations`
---
-ALTER TABLE `locations`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
-
---
--- AUTO_INCREMENT for table `machine_numbers`
---
-ALTER TABLE `machine_numbers`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
-
---
--- AUTO_INCREMENT for table `migrations`
---
-ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=77;
-
---
--- AUTO_INCREMENT for table `notifications`
---
-ALTER TABLE `notifications`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `pending_parts`
---
-ALTER TABLE `pending_parts`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
-
---
--- AUTO_INCREMENT for table `permissions`
---
-ALTER TABLE `permissions`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
-
---
--- AUTO_INCREMENT for table `quotes`
---
-ALTER TABLE `quotes`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
-
---
--- AUTO_INCREMENT for table `quote_items`
---
-ALTER TABLE `quote_items`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `roles`
---
-ALTER TABLE `roles`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
-
---
--- AUTO_INCREMENT for table `service_numbers`
---
-ALTER TABLE `service_numbers`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `service_orders`
---
-ALTER TABLE `service_orders`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- AUTO_INCREMENT for table `suppliers`
---
-ALTER TABLE `suppliers`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- AUTO_INCREMENT for table `tools`
---
-ALTER TABLE `tools`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `users`
---
-ALTER TABLE `users`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
-
---
--- Constraints for dumped tables
---
-
---
--- Constraints for table `buildings`
---
-ALTER TABLE `buildings`
-  ADD CONSTRAINT `buildings_location_id_foreign` FOREIGN KEY (`location_id`) REFERENCES `locations` (`id`) ON DELETE CASCADE;
-
---
--- Constraints for table `customer_buildings`
---
-ALTER TABLE `customer_buildings`
-  ADD CONSTRAINT `customer_buildings_building_id_foreign` FOREIGN KEY (`building_id`) REFERENCES `buildings` (`id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `customer_buildings_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
---
--- Database: `mindful_university`
---
-CREATE DATABASE IF NOT EXISTS `mindful_university` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE `mindful_university`;
 
 -- --------------------------------------------------------
 
@@ -1343,14 +28,61 @@ USE `mindful_university`;
 --
 
 CREATE TABLE `academic_terms` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `tenant_id` int(11) NOT NULL,
-  `name` varchar(100) NOT NULL,
+  `id` bigint UNSIGNED NOT NULL,
+  `tenant_id` int NOT NULL,
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
   `start_date` date NOT NULL,
   `end_date` date NOT NULL,
   `registration_opens_at` datetime DEFAULT NULL,
   `registration_closes_at` datetime DEFAULT NULL,
-  `is_active` tinyint(1) NOT NULL DEFAULT 0,
+  `is_active` tinyint(1) NOT NULL DEFAULT '0',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `academic_terms`
+--
+
+INSERT INTO `academic_terms` (`id`, `tenant_id`, `name`, `start_date`, `end_date`, `registration_opens_at`, `registration_closes_at`, `is_active`, `created_at`, `updated_at`) VALUES
+(1, 1, 'Fall 2027', '2027-01-04', '2027-06-25', '2026-12-01 08:31:00', '2027-02-26 18:31:00', 1, '2026-11-21 17:32:16', '2026-11-21 17:32:16');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `assignments`
+--
+
+CREATE TABLE `assignments` (
+  `id` bigint UNSIGNED NOT NULL,
+  `tenant_id` int NOT NULL,
+  `course_section_id` bigint UNSIGNED NOT NULL,
+  `created_by` bigint UNSIGNED NOT NULL,
+  `title` varchar(160) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `description` text COLLATE utf8mb4_unicode_ci,
+  `due_at` datetime DEFAULT NULL,
+  `points_possible` decimal(7,2) NOT NULL DEFAULT '100.00',
+  `weight_percent` decimal(5,2) NOT NULL DEFAULT '100.00',
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `assignment_submissions`
+--
+
+CREATE TABLE `assignment_submissions` (
+  `id` bigint UNSIGNED NOT NULL,
+  `tenant_id` int NOT NULL,
+  `assignment_id` bigint UNSIGNED NOT NULL,
+  `student_id` int UNSIGNED NOT NULL,
+  `response` text COLLATE utf8mb4_unicode_ci,
+  `file_path` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `score` decimal(7,2) DEFAULT NULL,
+  `teacher_feedback` text COLLATE utf8mb4_unicode_ci,
+  `submitted_at` datetime DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1362,9 +94,9 @@ CREATE TABLE `academic_terms` (
 --
 
 CREATE TABLE `cache` (
-  `key` varchar(255) NOT NULL,
-  `value` mediumtext NOT NULL,
-  `expiration` bigint(20) NOT NULL
+  `key` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `value` mediumtext COLLATE utf8mb4_unicode_ci NOT NULL,
+  `expiration` bigint NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -1372,26 +104,10 @@ CREATE TABLE `cache` (
 --
 
 INSERT INTO `cache` (`key`, `value`, `expiration`) VALUES
-('master-mind-university-cache-119d6ba9f2c76b61fe361d923df724f5', 'i:1;', 1795035849),
-('master-mind-university-cache-119d6ba9f2c76b61fe361d923df724f5:timer', 'i:1795035849;', 1795035849),
-('mastery-mind-university-cache-119d6ba9f2c76b61fe361d923df724f5', 'i:1;', 1795028017),
-('mastery-mind-university-cache-119d6ba9f2c76b61fe361d923df724f5:timer', 'i:1795028017;', 1795028017),
-('mastery-university-cache-119d6ba9f2c76b61fe361d923df724f5', 'i:2;', 1795023053),
-('mastery-university-cache-119d6ba9f2c76b61fe361d923df724f5:timer', 'i:1795023053;', 1795023053),
-('mastery-university-cache-356a192b7913b04c54574d18c28d46e6395428ab', 'i:1;', 1795021386),
-('mastery-university-cache-356a192b7913b04c54574d18c28d46e6395428ab:timer', 'i:1795021386;', 1795021386),
-('mastery-university-cache-9b2b32a4bdedd4c2baab4dd3bd9107f1', 'i:1;', 1795023005),
-('mastery-university-cache-9b2b32a4bdedd4c2baab4dd3bd9107f1:timer', 'i:1795023005;', 1795023005),
-('mastery-university-cache-a6f155de15268698bea3ed1df3f9aab3', 'i:1;', 1795020963),
-('mastery-university-cache-a6f155de15268698bea3ed1df3f9aab3:timer', 'i:1795020963;', 1795020963),
-('mastery-university-cache-da4b9237bacccdf19c0760cab7aec4a8359010b0', 'i:1;', 1795022544),
-('mastery-university-cache-da4b9237bacccdf19c0760cab7aec4a8359010b0:timer', 'i:1795022544;', 1795022544),
-('mastery-university-cache-marykane@gmail.com|127.0.0.1', 'i:1;', 1795023005),
-('mastery-university-cache-marykane@gmail.com|127.0.0.1:timer', 'i:1795023005;', 1795023005),
-('mastery-university-cache-test@example.com|127.0.0.1', 'i:1;', 1795020963),
-('mastery-university-cache-test@example.com|127.0.0.1:timer', 'i:1795020963;', 1795020963),
-('mindful-university-cache-119d6ba9f2c76b61fe361d923df724f5', 'i:1;', 1795040460),
-('mindful-university-cache-119d6ba9f2c76b61fe361d923df724f5:timer', 'i:1795040460;', 1795040460);
+('mindful-university-cache-38c568dfc3b8cd2ef3fd7ff75dc59f6b', 'i:1;', 1795387753),
+('mindful-university-cache-38c568dfc3b8cd2ef3fd7ff75dc59f6b:timer', 'i:1795387753;', 1795387753),
+('mindful-university-cache-f5851bd5c9c64c3f17e0d1807dbab2cd', 'i:1;', 1795377305),
+('mindful-university-cache-f5851bd5c9c64c3f17e0d1807dbab2cd:timer', 'i:1795377305;', 1795377305);
 
 -- --------------------------------------------------------
 
@@ -1400,9 +116,29 @@ INSERT INTO `cache` (`key`, `value`, `expiration`) VALUES
 --
 
 CREATE TABLE `cache_locks` (
-  `key` varchar(255) NOT NULL,
-  `owner` varchar(255) NOT NULL,
-  `expiration` bigint(20) NOT NULL
+  `key` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `owner` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `expiration` bigint NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `campus_posts`
+--
+
+CREATE TABLE `campus_posts` (
+  `id` bigint UNSIGNED NOT NULL,
+  `tenant_id` int NOT NULL,
+  `created_by` bigint UNSIGNED NOT NULL,
+  `type` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'announcement',
+  `title` varchar(160) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `body` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `starts_at` datetime DEFAULT NULL,
+  `ends_at` datetime DEFAULT NULL,
+  `published_at` datetime DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -1412,18 +148,12 @@ CREATE TABLE `cache_locks` (
 --
 
 CREATE TABLE `courses` (
-  `course_id` int(10) UNSIGNED NOT NULL,
-  `tenant_id` int(11) NOT NULL,
-  `course_name` varchar(100) NOT NULL,
-  `teacher_id` int(11) NOT NULL
+  `course_id` int UNSIGNED NOT NULL,
+  `tenant_id` int NOT NULL,
+  `course_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `teacher_id` int NOT NULL,
+  `credit_hours` decimal(5,2) NOT NULL DEFAULT '3.00'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
---
--- Dumping data for table `courses`
---
-
-INSERT INTO `courses` (`course_id`, `tenant_id`, `course_name`, `teacher_id`) VALUES
-(2, 1, 'Maths', 3);
 
 -- --------------------------------------------------------
 
@@ -1432,11 +162,11 @@ INSERT INTO `courses` (`course_id`, `tenant_id`, `course_name`, `teacher_id`) VA
 --
 
 CREATE TABLE `course_modules` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `course_id` int(10) UNSIGNED NOT NULL,
-  `title` varchar(120) NOT NULL,
-  `description` text DEFAULT NULL,
-  `position` int(10) UNSIGNED NOT NULL DEFAULT 1,
+  `id` bigint UNSIGNED NOT NULL,
+  `course_id` int UNSIGNED NOT NULL,
+  `title` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `description` text COLLATE utf8mb4_unicode_ci,
+  `position` int UNSIGNED NOT NULL DEFAULT '1',
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1448,8 +178,27 @@ CREATE TABLE `course_modules` (
 --
 
 CREATE TABLE `course_prerequisites` (
-  `course_id` int(10) UNSIGNED NOT NULL,
-  `prerequisite_course_id` int(10) UNSIGNED NOT NULL
+  `course_id` int UNSIGNED NOT NULL,
+  `prerequisite_course_id` int UNSIGNED NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `course_resources`
+--
+
+CREATE TABLE `course_resources` (
+  `id` bigint UNSIGNED NOT NULL,
+  `tenant_id` int NOT NULL,
+  `course_section_id` bigint UNSIGNED NOT NULL,
+  `uploaded_by` bigint UNSIGNED NOT NULL,
+  `title` varchar(160) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `resource_type` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'study guide',
+  `file_path` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `external_url` text COLLATE utf8mb4_unicode_ci,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -1459,21 +208,30 @@ CREATE TABLE `course_prerequisites` (
 --
 
 CREATE TABLE `course_sections` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `tenant_id` int(11) NOT NULL,
-  `course_id` int(10) UNSIGNED NOT NULL,
-  `academic_term_id` bigint(20) UNSIGNED NOT NULL,
-  `teacher_id` int(10) UNSIGNED NOT NULL,
-  `section_name` varchar(80) DEFAULT NULL,
-  `delivery_mode` varchar(24) NOT NULL DEFAULT 'in_person',
-  `schedule_days` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL CHECK (json_valid(`schedule_days`)),
+  `id` bigint UNSIGNED NOT NULL,
+  `tenant_id` int NOT NULL,
+  `course_id` int UNSIGNED NOT NULL,
+  `academic_term_id` bigint UNSIGNED NOT NULL,
+  `teacher_id` int UNSIGNED NOT NULL,
+  `section_name` varchar(80) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `delivery_mode` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'in_person',
+  `schedule_days` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin,
   `start_time` time DEFAULT NULL,
   `end_time` time DEFAULT NULL,
-  `meeting_url` varchar(2048) DEFAULT NULL,
-  `max_capacity` int(10) UNSIGNED DEFAULT NULL,
+  `meeting_url` varchar(2048) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `max_capacity` int UNSIGNED DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `room_number` varchar(80) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `exam_dates` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin
+) ;
+
+--
+-- Dumping data for table `course_sections`
+--
+
+INSERT INTO `course_sections` (`id`, `tenant_id`, `course_id`, `academic_term_id`, `teacher_id`, `section_name`, `delivery_mode`, `schedule_days`, `start_time`, `end_time`, `meeting_url`, `max_capacity`, `created_at`, `updated_at`, `room_number`, `exam_dates`) VALUES
+(1, 1, 2, 1, 3, NULL, 'in_person', '[\"mon\",\"wed\",\"thu\"]', '08:32:00', '11:32:00', NULL, 30, '2026-11-21 17:33:19', '2026-11-21 17:33:19', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -1482,14 +240,14 @@ CREATE TABLE `course_sections` (
 --
 
 CREATE TABLE `enrollments` (
-  `enrollment_id` int(10) UNSIGNED NOT NULL,
-  `tenant_id` int(11) NOT NULL,
-  `student_id` int(11) NOT NULL,
-  `course_id` int(11) NOT NULL,
-  `enrollment_status` varchar(20) NOT NULL DEFAULT 'active',
-  `enrollment_date` varchar(255) NOT NULL DEFAULT curdate(),
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `course_section_id` bigint(20) UNSIGNED DEFAULT NULL
+  `enrollment_id` int UNSIGNED NOT NULL,
+  `tenant_id` int NOT NULL,
+  `student_id` int NOT NULL,
+  `course_id` int NOT NULL,
+  `enrollment_status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'active',
+  `enrollment_date` date DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `course_section_id` bigint UNSIGNED DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -1499,13 +257,29 @@ CREATE TABLE `enrollments` (
 --
 
 CREATE TABLE `failed_jobs` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `uuid` varchar(255) NOT NULL,
-  `connection` varchar(255) NOT NULL,
-  `queue` varchar(255) NOT NULL,
-  `payload` longtext NOT NULL,
-  `exception` longtext NOT NULL,
-  `failed_at` timestamp NOT NULL DEFAULT current_timestamp()
+  `id` bigint UNSIGNED NOT NULL,
+  `uuid` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `connection` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `queue` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `payload` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
+  `exception` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
+  `failed_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `grade_comment_banks`
+--
+
+CREATE TABLE `grade_comment_banks` (
+  `id` bigint UNSIGNED NOT NULL,
+  `tenant_id` int NOT NULL,
+  `created_by` bigint UNSIGNED NOT NULL,
+  `title` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `body` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -1515,13 +289,13 @@ CREATE TABLE `failed_jobs` (
 --
 
 CREATE TABLE `jobs` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `queue` varchar(255) NOT NULL,
-  `payload` longtext NOT NULL,
-  `attempts` smallint(5) UNSIGNED NOT NULL,
-  `reserved_at` int(10) UNSIGNED DEFAULT NULL,
-  `available_at` int(10) UNSIGNED NOT NULL,
-  `created_at` int(10) UNSIGNED NOT NULL
+  `id` bigint UNSIGNED NOT NULL,
+  `queue` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `payload` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
+  `attempts` smallint UNSIGNED NOT NULL,
+  `reserved_at` int UNSIGNED DEFAULT NULL,
+  `available_at` int UNSIGNED NOT NULL,
+  `created_at` int UNSIGNED NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -1531,16 +305,16 @@ CREATE TABLE `jobs` (
 --
 
 CREATE TABLE `job_batches` (
-  `id` varchar(255) NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `total_jobs` int(11) NOT NULL,
-  `pending_jobs` int(11) NOT NULL,
-  `failed_jobs` int(11) NOT NULL,
-  `failed_job_ids` longtext NOT NULL,
-  `options` mediumtext DEFAULT NULL,
-  `cancelled_at` int(11) DEFAULT NULL,
-  `created_at` int(11) NOT NULL,
-  `finished_at` int(11) DEFAULT NULL
+  `id` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `total_jobs` int NOT NULL,
+  `pending_jobs` int NOT NULL,
+  `failed_jobs` int NOT NULL,
+  `failed_job_ids` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
+  `options` mediumtext COLLATE utf8mb4_unicode_ci,
+  `cancelled_at` int DEFAULT NULL,
+  `created_at` int NOT NULL,
+  `finished_at` int DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -1550,14 +324,14 @@ CREATE TABLE `job_batches` (
 --
 
 CREATE TABLE `lessons` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `course_module_id` bigint(20) UNSIGNED NOT NULL,
-  `title` varchar(160) NOT NULL,
-  `lesson_type` varchar(16) NOT NULL,
-  `content_url` varchar(2048) DEFAULT NULL,
-  `content` longtext DEFAULT NULL,
-  `duration_minutes` smallint(5) UNSIGNED DEFAULT NULL,
-  `position` int(10) UNSIGNED NOT NULL DEFAULT 1,
+  `id` bigint UNSIGNED NOT NULL,
+  `course_module_id` bigint UNSIGNED NOT NULL,
+  `title` varchar(160) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `lesson_type` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `content_url` varchar(2048) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `content` longtext COLLATE utf8mb4_unicode_ci,
+  `duration_minutes` smallint UNSIGNED DEFAULT NULL,
+  `position` int UNSIGNED NOT NULL DEFAULT '1',
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1569,11 +343,11 @@ CREATE TABLE `lessons` (
 --
 
 CREATE TABLE `lesson_progress` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `student_id` int(11) NOT NULL,
-  `lesson_id` bigint(20) UNSIGNED NOT NULL,
+  `id` bigint UNSIGNED NOT NULL,
+  `student_id` int NOT NULL,
+  `lesson_id` bigint UNSIGNED NOT NULL,
   `completed_at` timestamp NULL DEFAULT NULL,
-  `watch_seconds` int(10) UNSIGNED NOT NULL DEFAULT 0,
+  `watch_seconds` int UNSIGNED NOT NULL DEFAULT '0',
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1585,9 +359,9 @@ CREATE TABLE `lesson_progress` (
 --
 
 CREATE TABLE `migrations` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `migration` varchar(255) NOT NULL,
-  `batch` int(11) NOT NULL
+  `id` int UNSIGNED NOT NULL,
+  `migration` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `batch` int NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -1611,7 +385,16 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (14, '2026_11_18_230000_create_tenant_roles_and_permissions', 4),
 (15, '2026_11_18_231000_create_academic_terms_and_course_sections', 4),
 (16, '2026_11_18_233000_add_teacher_accounts_and_course_content_permission', 5),
-(17, '2026_11_18_233100_create_course_learning_content', 5);
+(17, '2026_11_18_233100_create_course_learning_content', 5),
+(18, '2026_11_21_080000_create_student_services', 6),
+(19, '2026_11_21_171414_add_tenant_id_to_reports_table', 7),
+(20, '2026_11_21_171824_add_is_active_to_users_table', 7),
+(21, '2026_11_22_000000_add_student_tuition_permissions', 8),
+(22, '2026_11_22_010000_grant_student_academic_view_to_teachers', 9),
+(23, '2026_11_22_020000_add_school_address_fields', 10),
+(24, '2026_11_22_030000_sync_system_role_permissions', 11),
+(25, '2026_11_22_040000_create_student_service_modules', 12),
+(26, '2026_11_22_050000_link_role_profiles', 13);
 
 -- --------------------------------------------------------
 
@@ -1620,8 +403,8 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 --
 
 CREATE TABLE `password_reset_tokens` (
-  `email` varchar(255) NOT NULL,
-  `token` varchar(255) NOT NULL,
+  `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `token` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -1632,10 +415,11 @@ CREATE TABLE `password_reset_tokens` (
 --
 
 CREATE TABLE `reports` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `title` varchar(255) NOT NULL,
-  `content` longtext NOT NULL,
-  `user_id` bigint(20) UNSIGNED NOT NULL,
+  `id` bigint UNSIGNED NOT NULL,
+  `tenant_id` int DEFAULT NULL,
+  `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `content` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
+  `user_id` bigint UNSIGNED NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1647,12 +431,12 @@ CREATE TABLE `reports` (
 --
 
 CREATE TABLE `sessions` (
-  `id` varchar(255) NOT NULL,
-  `user_id` bigint(20) UNSIGNED DEFAULT NULL,
-  `ip_address` varchar(45) DEFAULT NULL,
-  `user_agent` text DEFAULT NULL,
-  `payload` longtext NOT NULL,
-  `last_activity` int(11) NOT NULL
+  `id` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `user_id` bigint UNSIGNED DEFAULT NULL,
+  `ip_address` varchar(45) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `user_agent` text COLLATE utf8mb4_unicode_ci,
+  `payload` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
+  `last_activity` int NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -1660,8 +444,65 @@ CREATE TABLE `sessions` (
 --
 
 INSERT INTO `sessions` (`id`, `user_id`, `ip_address`, `user_agent`, `payload`, `last_activity`) VALUES
-('TJr8hIBCUkFp66kBH41EoZE0x79LoHFAmKXrOm9P', NULL, '127.0.0.1', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36', 'eyJfdG9rZW4iOiJYWGpWTFJjUUFBVWZyVkRmU1pMY2hYSDhvUzlkeFg1MEpUUEE0ODY2IiwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119LCJfcHJldmlvdXMiOnsidXJsIjoiaHR0cDpcL1wvbG9jYWxob3N0OjgwMDBcL2xvZ2luIiwicm91dGUiOiJsb2dpbiJ9fQ==', 1795038929),
-('uo9oo5VbbLMF8JeDpxxbqUpCn4gjPTuvvEhbO2W5', 1, '127.0.0.1', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36', 'eyJfdG9rZW4iOiJsT0R1MGI5Z0NPZERmbUN1THRpSFZFa1Vid3RjTXZRUkJTSWg1TnFIIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL2xvY2FsaG9zdDo4MDAwXC9rYW5lcy10ZWFtXC9kYXNoYm9hcmQiLCJyb3V0ZSI6ImRhc2hib2FyZCJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX0sImxvZ2luX3dlYl81OWJhMzZhZGRjMmIyZjk0MDE1ODBmMDE0YzdmNThlYTRlMzA5ODlkIjoxLCJwYXNzd29yZF9oYXNoX3dlYiI6IjM1ZWY1NGE3NTA0NWQxMDI4MDg4NmQ5ZTcwYmE2OTcyNTBmMDljY2VmYWY0MDdjMjcxMjZlZDU3MjcxYjUxMGMifQ==', 1795040984);
+('0D7vN25TsbTf5fR2Nl0vbjHSCYxGclpEWCbI8J9k', NULL, '104.28.213.128', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:137.0) Gecko/20100101 Firefox/137.0', 'eyJfdG9rZW4iOiJzUjVEQ1VndDhNakdpbUtQNDVreWlIQmc5QXVRMDhXaVN2WGdWQnFWIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795530712),
+('192tvVvAYEiAdrL8JLY7Baepa2JyJExRfBLYaxO7', NULL, '8.230.119.86', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', 'eyJfdG9rZW4iOiJGWE51VzlaOGlwcUNkMld6cDhTR1oxSkZ2RHNTVHYycEVYdmVXa1lPIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93d3cud2Vic2l0ZS05MTYwYTM3Yy5kZmMuaWpoLm15Ymx1ZWhvc3QubWUiLCJyb3V0ZSI6ImhvbWUifSwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119fQ==', 1795455084),
+('19bMmbwlVSyQOe7bNNMy2hAmgenyyxaMVI0bRhQH', NULL, '35.186.183.202', 'Mozilla/5.0 (compatible; CMS-Checker/1.0; +https://example.com)', 'eyJfdG9rZW4iOiJZYzBxUmI1dGE1TVJncFhaYTM5OUxZbGtLcmJnc0JZMlV1R0NPZUhzIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3d3dy53ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795521577),
+('1Jnizdlg5834sxKnzqgbUDxBGTCjPWPKm3PKTAfK', NULL, '98.94.208.88', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/86.0.4240.193 Safari/537.36', 'eyJfdG9rZW4iOiJjMjFHVUtrY1psT2U5UkJVU0pUcW9DT203SzQ4dGR0TDdzYWJUUzZxIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3d3dy53ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795457360),
+('5y7cl5meJvV1BiwyxosemnC9SmuDyjKLFrTR6fB7', NULL, '89.249.193.132', 'Mozilla/5.0 (ZZ; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36', 'eyJfdG9rZW4iOiJTWnB5VXowaEpaN2tqbEZHcHBIdTVQNWxubGlYVmRkVlgyWXdGUUt1IiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93d3cud2Vic2l0ZS05MTYwYTM3Yy5kZmMuaWpoLm15Ymx1ZWhvc3QubWUiLCJyb3V0ZSI6ImhvbWUifSwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119fQ==', 1795485035),
+('8Dn873vFjmmIoQO9oegy653kCe1STtbPRWggbiTe', NULL, '136.124.33.138', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36 Edge/16.16299', 'eyJfdG9rZW4iOiJOVDJXMTNrMjRybW5tcTZFUktQRzY3Uzk4UU5vWXZ5bGh5UEs0VGlnIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3d3dy53ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795474457),
+('8eUPEew7E4TGGLMleRtTQs3aJJZtmE7CT5a42Dkp', NULL, '34.34.233.173', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36 Edge/16.16299', 'eyJfdG9rZW4iOiJIOGRKNE9ya1VBa2duUVdzYUpWWE95NHBQaTV0UG1WeDBNRUlSNmJnIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3dlYnNpdGUtOTE2MGEzN2MuZGZjLmlqaC5teWJsdWVob3N0Lm1lIiwicm91dGUiOiJob21lIn0sIl9mbGFzaCI6eyJvbGQiOltdLCJuZXciOltdfX0=', 1795459835),
+('8JBEF1zhB7blPOKMevQvbsim9I8rsiMZ2JwrZ3yC', NULL, '136.124.34.168', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_13_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/66.0.3359.139 Safari/537.36', 'eyJfdG9rZW4iOiI2VmZTVkFKT0xlSkl4MEQzNXBPVFpDb1EwTlFBOG00cDl1Q2MyNm5uIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795473267),
+('8UgKOKnH9xAU2Lfk0WjgjZSBvF9SJ9Hqlgoln6Vz', NULL, '34.96.46.32', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_13_4) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/11.1 Safari/605.1.15', 'eyJfdG9rZW4iOiIzZlZWZzRIMnhnR0VXZklSYVRRekxEUDdmZ3pVWmhCSlBsVno2UjlsIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795473255),
+('AmpDLkQ5wCnsBWtMwRm46KyW4n3AAHxqoYhPS9At', NULL, '34.96.46.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36 Edge/16.16299', 'eyJfdG9rZW4iOiJLSGpmY1JhcERmWHVxSGpQbkxqYzlCUlJkTUFaenB1NVl0OEs2WjFsIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3d3dy53ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795473284),
+('ap3hl12OfjXOWT3fmv7I2MylLtsQ7jbhynwbhjUb', NULL, '136.124.33.138', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36 Edge/16.16299', 'eyJfdG9rZW4iOiJpUGNUdGRNc2FXTFF5N1hJWWQ4SFdmWkZZYThvdE5TYnNqdG4xNm1lIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93d3cud2Vic2l0ZS05MTYwYTM3Yy5kZmMuaWpoLm15Ymx1ZWhvc3QubWUiLCJyb3V0ZSI6ImhvbWUifSwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119fQ==', 1795474457),
+('aWIg1stNn6Uusv5fQzYPfvl9gBWp6eHhhE04OkSk', NULL, '176.97.114.70', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36', 'eyJfdG9rZW4iOiIySDc0SWhYTUN4Mk1qTkVCTHNIQzQ5UHFMTVp4bjB0Y3dkcHZYWWluIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3dlYnNpdGUtOTE2MGEzN2MuZGZjLmlqaC5teWJsdWVob3N0Lm1lIiwicm91dGUiOiJob21lIn0sIl9mbGFzaCI6eyJvbGQiOltdLCJuZXciOltdfX0=', 1795498982),
+('bDNYLZq6LlwPlaq112SPnD848y67iCg2GOX9lXrE', NULL, '34.34.233.173', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36 Edge/16.16299', 'eyJfdG9rZW4iOiI5a0FnOFc1ckpLT2xzZE5vR1ljV0dBd3dmUkRtdHZHazNXT1I3RW1oIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795459836),
+('bpTIbpcE65r3RCaQ86q96jy7PwykDsEngz4D2gtu', NULL, '34.96.46.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36 Edge/16.16299', 'eyJfdG9rZW4iOiIzNHJBZzhEU1ZQNjdoT1hwb1BKSmpPMDMwM0p1Rm5WbUVobldCNWE0IiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93d3cud2Vic2l0ZS05MTYwYTM3Yy5kZmMuaWpoLm15Ymx1ZWhvc3QubWUiLCJyb3V0ZSI6ImhvbWUifSwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119fQ==', 1795473284),
+('BRNPqzpuPARi850eEK9qW0yVlBoLR6iSUuVJtFXd', NULL, '8.160.122.211', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', 'eyJfdG9rZW4iOiJ5NWlkVW9kSk9KVGp4alNUblB4TmgwN3ZUdzE4V0VKQnM4dWo0RUxDIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93d3cud2Vic2l0ZS05MTYwYTM3Yy5kZmMuaWpoLm15Ymx1ZWhvc3QubWUiLCJyb3V0ZSI6ImhvbWUifSwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119fQ==', 1795465895),
+('cmUJ7HDt4wG4MBQwtEgNmMrvmemzl4B0PWYhtFkB', NULL, '34.96.44.173', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_13_4) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/11.1 Safari/605.1.15', 'eyJfdG9rZW4iOiJBZERJUmJLSDlzcTdkT3BiTWRSdDd5eFhRVW40WjR5NG80ZXJGVG9zIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93d3cud2Vic2l0ZS05MTYwYTM3Yy5kZmMuaWpoLm15Ymx1ZWhvc3QubWUiLCJyb3V0ZSI6ImhvbWUifSwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119fQ==', 1795459850),
+('cOyZCvX8c9A1uP55uxeMeT44loqMNXKJS24KIEoB', NULL, '35.231.77.103', 'Mozilla/5.0 (compatible; CMS-Checker/1.0; +https://example.com)', 'eyJfdG9rZW4iOiJKZFlDV0xpdmp5NWwxaTdxYTFhMDdsNHVXbXlUd3ZHakNTajR6QmN2IiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3dlYnNpdGUtOTE2MGEzN2MuZGZjLmlqaC5teWJsdWVob3N0Lm1lIiwicm91dGUiOiJob21lIn0sIl9mbGFzaCI6eyJvbGQiOltdLCJuZXciOltdfX0=', 1795523140),
+('CzgS1RDlXVJjsa9NPjpkB7qDAo8CYMkb1Pd5ptVj', NULL, '82.108.15.12', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36', 'eyJfdG9rZW4iOiJFZFNSc25QUGwzUHh1cGpXSFlzRHFSdWhTbkIwY3MwOVd6QUlUbGxtIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795472730),
+('DF8nHG3ztNnt39osQZ9hQnmPgbGPwwdDInFXGv6l', NULL, '136.124.34.168', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36 Edge/16.16299', 'eyJfdG9rZW4iOiIwNHhsNGpTeGlPeTF3M2Y3RFQzS2JlR3lUWEtnd2d3ODhJeVpyd0RNIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795473267),
+('dYlVRWy1IyFrm5AAZMcpGzUJtDZQmm9EjP3OsPwH', NULL, '34.96.46.32', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:59.0) Gecko/20100101 Firefox/59.0', 'eyJfdG9rZW4iOiJvWHc4UHQ1R2F3Vmt3cHZVNVFTZklrN0VaYmVOb0FsZHg1VjBBN2dUIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3dlYnNpdGUtOTE2MGEzN2MuZGZjLmlqaC5teWJsdWVob3N0Lm1lIiwicm91dGUiOiJob21lIn0sIl9mbGFzaCI6eyJvbGQiOltdLCJuZXciOltdfX0=', 1795473255),
+('EeG0OF9HJ5el9c5PiTPsJ66APMRLeUMZaigSEZEd', NULL, '34.96.44.173', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36 Edge/16.16299', 'eyJfdG9rZW4iOiJ5dUNGb0ZvNTZuZFgyeDNsSjV2NGpyVENFUWxFMVpxblc4N3ppSU13IiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3d3dy53ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795459849),
+('ehq0HtYCY6yEoN1W3jS0n9iEFedUSshKG81j2EBG', NULL, '34.96.46.32', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36 Edge/16.16299', 'eyJfdG9rZW4iOiJYanJ2MXBiSVlXZVRwMUlWWnZ3cjVtSWYyejJDTGdaem9ibG9ZTDgyIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795473255),
+('EQehrlZ3rxR0Z463Hp4ssZPsbamOv0VfpF1iTK7k', NULL, '34.34.233.173', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/66.0.3359.139 Safari/537.36', 'eyJfdG9rZW4iOiJuUlhPM3A4M1NGcE9kU3FNTktXZklwOWtwZ1JhODZZNVgwS3FNek5xIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795459836),
+('FAOUyFGMwAHm34iwN6biAXDTDAbzesVEbcZEyS6a', NULL, '34.96.46.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36 Edge/16.16299', 'eyJfdG9rZW4iOiJmaHVYcTNUTjEwS3pVUzUwTG1vb05yZ1lJd1k3MlV4dkVSZE9EQmpBIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93d3cud2Vic2l0ZS05MTYwYTM3Yy5kZmMuaWpoLm15Ymx1ZWhvc3QubWUiLCJyb3V0ZSI6ImhvbWUifSwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119fQ==', 1795473284),
+('FHuLuFuZsutlF1rWr9FMwaNl1pkMHRGQsKDg1vlL', NULL, '136.124.33.138', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_13_4) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/11.1 Safari/605.1.15', 'eyJfdG9rZW4iOiJtTWJCS2N4WnNhZzBVdkp0cGhidXNTV0ljUFhLNlBLR2VNMk5SRUtCIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93d3cud2Vic2l0ZS05MTYwYTM3Yy5kZmMuaWpoLm15Ymx1ZWhvc3QubWUiLCJyb3V0ZSI6ImhvbWUifSwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119fQ==', 1795474457),
+('fr1lw9xhIdYyRuASxcL7SDGLbZkY6I8lvW1m8J2F', NULL, '136.67.76.233', 'Mozilla/5.0 (Linux; Android 12; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Mobile Safari/537.36', 'eyJfdG9rZW4iOiJrVjNlT3pBZ1hvQ3F2ZzRpdVlzbmduV3lBUmxhbFhFUGRVZjRBSFZoIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795499442),
+('FsTpAzrd1AMkhG7bTRTtmQtW5XrI155xaMiehV0P', NULL, '3.223.154.19', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/86.0.4240.193 Safari/537.36', 'eyJfdG9rZW4iOiJSZVh6bkVQZmVSemIzcjBLcWdVUmlQY0pYUjkxREhPd3M4Z283RHRKIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3dlYnNpdGUtOTE2MGEzN2MuZGZjLmlqaC5teWJsdWVob3N0Lm1lIiwicm91dGUiOiJob21lIn0sIl9mbGFzaCI6eyJvbGQiOltdLCJuZXciOltdfX0=', 1795457360),
+('G1Ak4OgJDO5wleVumCFVI0wewuXEb61tPGkJISVS', NULL, '64.227.147.243', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36', 'eyJfdG9rZW4iOiJmZXZoeUhhQUZ6M1ZOa0tzZzRaYlpIWlVjVGVGU05Hc0cyb2kwOXNOIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3d3dy53ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795461414),
+('GMHx7BGh7cCxaD5X3tPdocIMFZjcT5PTUc8cEdUD', NULL, '35.198.146.57', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', 'eyJfdG9rZW4iOiJJbmJidDR5WVY3ZjR4aENYUzdMcWR0TFVLOHVIeklKU09aNUxUSGZQIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795457584),
+('Gzivy6C14sdoLohRmw4NWoR62SOFTplQzZFOWjDm', NULL, '35.198.146.57', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', 'eyJfdG9rZW4iOiJrS1N0TXd4N3M3eVJYbG9lc0MxMGZUVjllVUg4ZmdCd2FBTkRadW5mIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795457546),
+('HQz1Rcon3LUPhQAcFAb4xYLWY65b3iNhd91ZDsAR', NULL, '34.34.233.173', 'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:59.0) Gecko/20100101 Firefox/59.0', 'eyJfdG9rZW4iOiJMWFZrenB1RnhGdGhMQ3lGbEpBVEUxVlhvWGVaS3QwOFU5VExnem5xIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3dlYnNpdGUtOTE2MGEzN2MuZGZjLmlqaC5teWJsdWVob3N0Lm1lIiwicm91dGUiOiJob21lIn0sIl9mbGFzaCI6eyJvbGQiOltdLCJuZXciOltdfX0=', 1795459835),
+('HTp0chGxzmTu8IvX5n13EAUndgAtO1IP6CObbcLP', NULL, '31.209.100.186', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:70.0) Gecko/20100101 Firefox/70.0', 'eyJfdG9rZW4iOiJKYzJ1WmVuaHg3U2Jvb0J0VklPSHZqREVZTWtCdzF0aVVJS1I3Tm1HIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3dlYnNpdGUtOTE2MGEzN2MuZGZjLmlqaC5teWJsdWVob3N0Lm1lIiwicm91dGUiOiJob21lIn0sIl9mbGFzaCI6eyJvbGQiOltdLCJuZXciOltdfX0=', 1795475345),
+('IxkhoQhvSuKzvZiwLCNAC2qWm4WdafpxkvqTedDv', NULL, '3.230.90.224', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/109.0.5414.119 Safari/537.36', 'eyJfdG9rZW4iOiJONmJYZU41Y0ZrTUc5dkRic3BZbUJqRm9CdmhKcnoxcDVSdVp1OGJSIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795457127),
+('jF4eNU7QaTG4zPYaKm7AwCqly2oMoTzvPLd7uJSo', NULL, '100.57.75.226', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36', 'eyJfdG9rZW4iOiJEQ01ROTFuZU1kWDRZcVp6SHc1dkprQW1pR09CY0RSUGdycG1MME9BIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93d3cud2Vic2l0ZS05MTYwYTM3Yy5kZmMuaWpoLm15Ymx1ZWhvc3QubWUiLCJyb3V0ZSI6ImhvbWUifSwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119fQ==', 1795457127),
+('jHx6yfJaiRKVGWk2dXBPnCrf97R5jxRqybLp9AGM', NULL, '188.166.224.6', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/80.0.3987.149 Safari/537.36', 'eyJfdG9rZW4iOiJIYU1EbTlMZHBBa0w1VVlQQ3RUcW9TTzhlZExhSUVvelNZT2trY3hFIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3dlYnNpdGUtOTE2MGEzN2MuZGZjLmlqaC5teWJsdWVob3N0Lm1lIiwicm91dGUiOiJob21lIn0sIl9mbGFzaCI6eyJvbGQiOltdLCJuZXciOltdfX0=', 1795504647),
+('JuIRPhRR6zBdgn1IvaqGsk4Hekdu40iN2cNErrUo', NULL, '20.214.228.16', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36', 'eyJfdG9rZW4iOiJGbVNYanV4aDc5QlVBV2ZQSjROczdsck9HdTZ2NnNuMThsMVVSbzZsIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795474568),
+('Ke97uk4QK6r42W8TnqyBrxcqnZ5Yz8LKy7Dy4xtJ', NULL, '136.124.33.138', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36 Edge/16.16299', 'eyJfdG9rZW4iOiJZT2laN2xZQ2RwVXpoUWZIdXZWVFZyb1NxQkhjU2NTR2hDbnROTG8wIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3d3dy53ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795474457),
+('KvVWs6nK0HvD0rTSL5p0HNqo8fM4p3fzOsxIDXWI', NULL, '136.67.76.233', 'Mozilla/5.0 (Linux; Android 12; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Mobile Safari/537.36', 'eyJfdG9rZW4iOiJJSHVjUWNCRXRYWVVLZWVXQlVQZGFVNHdaNVNXTWtmUnhvZWU5bUZDIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93d3cud2Vic2l0ZS05MTYwYTM3Yy5kZmMuaWpoLm15Ymx1ZWhvc3QubWUiLCJyb3V0ZSI6ImhvbWUifSwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119fQ==', 1795499442),
+('MSxSBiQzRJsb0OYn4gn7nZNQPoB0QXLtEZa15BFO', NULL, '81.168.41.10', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36', 'eyJfdG9rZW4iOiJxZHROVEFBbUwzZjlGMnNkSnNJcVBWSkVXeDBrdGh6ZHhlV3p6VFB3IiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795549384),
+('nONdW3bqccC0GXWg0StGZPfsjHJKMelqKO2ig3Wk', NULL, '35.184.221.242', 'Mozilla/5.0 (compatible; CMS-Checker/1.0; +https://example.com)', 'eyJfdG9rZW4iOiJ0cmJEc2VNVFlmMXR0a1pQcG16OUFKZmpTcmVPakh0T2RrWW9BZEVYIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3dlYnNpdGUtOTE2MGEzN2MuZGZjLmlqaC5teWJsdWVob3N0Lm1lIiwicm91dGUiOiJob21lIn0sIl9mbGFzaCI6eyJvbGQiOltdLCJuZXciOltdfX0=', 1795543595),
+('nZZ4vsXq6B3k0T2CrtqbCIGYI22I9kdAy9mDfWpW', NULL, '64.227.147.243', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36', 'eyJfdG9rZW4iOiJnQVdOR0lJVk1EV295V3BoWjZ6Y2RhUUIwTUM2aWhyVjhhaXRaOGtYIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93d3cud2Vic2l0ZS05MTYwYTM3Yy5kZmMuaWpoLm15Ymx1ZWhvc3QubWUiLCJyb3V0ZSI6ImhvbWUifSwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119fQ==', 1795461416),
+('OBacjpLmsDuK74sfodxpgfqUFQhHGaj9iEdNCW9I', NULL, '34.96.46.32', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36 Edge/16.16299', 'eyJfdG9rZW4iOiJoN3RiN2JvT3RZUHNvWEFoQTBNa01Tdkd3TkpMWE1aQ0dCbWM2bUc1IiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3dlYnNpdGUtOTE2MGEzN2MuZGZjLmlqaC5teWJsdWVob3N0Lm1lIiwicm91dGUiOiJob21lIn0sIl9mbGFzaCI6eyJvbGQiOltdLCJuZXciOltdfX0=', 1795473255),
+('otBpVWf0ZVTQvbGpPlmmSEyWgp44FA7tttDHbGQK', NULL, '34.96.46.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36 Edge/16.16299', 'eyJfdG9rZW4iOiJUVzRtVExnVDg4bzVWMjgySkFucG9zUmowS0NCdEhYTXJEQndtTkV5IiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3d3dy53ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795473283),
+('qbru5O3vl99VU8lYjw2wx3Mbh6TrUR0xLlO2X83L', NULL, '87.236.176.105', 'Mozilla/5.0 (compatible; InternetMeasurement/1.0; +https://internet-measurement.com/)', 'eyJfdG9rZW4iOiJiM1ZZZXA5c3BWUld4VmNFbU0xRXFxbDg4aFFHcTE3cDgzV1dub0x4IiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3d3dy53ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795461376),
+('RIci17UBqxjhDeVplTGq9knCzrvUlv047vtwMXBz', NULL, '176.74.198.3', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36 Agency/93.8.2357.5', 'eyJfdG9rZW4iOiJJWUY2Uzh0VFVnTWNlQ1NnNG8wdFZYZHJVOXBCUFhvNEI5ZzFqOTVrIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3dlYnNpdGUtOTE2MGEzN2MuZGZjLmlqaC5teWJsdWVob3N0Lm1lIiwicm91dGUiOiJob21lIn0sIl9mbGFzaCI6eyJvbGQiOltdLCJuZXciOltdfX0=', 1795489279),
+('Sgjr6XC8lJfmOVHDsNCPFGcmIEmRpkyavxL7TcNt', NULL, '34.96.44.173', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36 Edge/16.16299', 'eyJfdG9rZW4iOiJuN2VyUUtQd0p0THBGVkxoRjJVeUJraDUzd0VKUndxcEhIaW9MSFNuIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93d3cud2Vic2l0ZS05MTYwYTM3Yy5kZmMuaWpoLm15Ymx1ZWhvc3QubWUiLCJyb3V0ZSI6ImhvbWUifSwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119fQ==', 1795459849),
+('SvyrfKU4rYrbPzOMcUyBh5tHn6VDVExsA4QJM6rB', NULL, '34.96.44.173', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_13_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/66.0.3359.139 Safari/537.36', 'eyJfdG9rZW4iOiJScGQ4QnlUZEdjYXgwN0ZHSUxyeUtYb0hqWFFxeHRQbDc5S0wzWnBvIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3d3dy53ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795459849),
+('swoQtlow0HIqP2vik66LKtTzpApQsr74qbJSck0I', NULL, '104.253.228.192', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36', 'eyJfdG9rZW4iOiI4ZXZTWFRhaVp2V0l3RE9HWG8yc2tJZENrNVZGM0FMM1pOZ0tNV0ppIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795463093),
+('T3AX22gV1fFJDpxXE7FZCZqrwSead5tH7Yz1ph9k', NULL, '178.120.85.178', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36', 'eyJfdG9rZW4iOiJHekp4Vk1pTGxIZ0tadk1kS1dGT0twUHR1WXFEd2NRZU9oZ2NQOWZVIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795529493),
+('t40R8rUmBtuh473qyFQy9BOMePRUsdUv13KTVpqY', NULL, '98.94.208.88', 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36', 'eyJfdG9rZW4iOiIxNk9GSDJ5SVFtOFc1bFRoZmRPUDRYN3E4MHI1SjV6MnpVeEtNV2ZpIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93d3cud2Vic2l0ZS05MTYwYTM3Yy5kZmMuaWpoLm15Ymx1ZWhvc3QubWUiLCJyb3V0ZSI6ImhvbWUifSwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119fQ==', 1795456813),
+('UEp1RQfpD98efI1fplAw6BUwcaqiGAR1PLyWhMuQ', NULL, '171.96.86.103', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36', 'eyJfdG9rZW4iOiJiUGxzTnZrY3JWdlMzVWhaRldYdUxpYVdUTVZOY0VKb1UzeHZRd05ZIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795468783),
+('vd4TlJouPicG6cumR9Yvj4mZyrY1mt5VYNBBOfSf', NULL, '45.92.86.177', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:70.0) Gecko/20100101 Firefox/70.0', 'eyJfdG9rZW4iOiJHQmpIaVBJcVBuNU5VVlk2blRKaUtEU2I5R0ZndTVQcXNJaUtNVndKIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3d3dy53ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795477204),
+('vfFFw0rPLYO48lL6LmySLf4SmCgtmq83DiJSf5gC', NULL, '98.94.208.88', 'Mozilla/5.0 (X11; Linux x86_64; rv:109.0) Gecko/20100101 Firefox/112.0', 'eyJfdG9rZW4iOiI4WHhDM0xxN1o5REVIdDh0b1lwRDRzaFdrSVZ0Z0YwVzB6SkpyMUx5IiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3d3dy53ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795456967),
+('yf6R5AlQqO4xVzt1lZhjIbKH9wqcg2Fd8eFWVnlX', NULL, '34.139.140.33', 'Mozilla/5.0 (compatible; CMS-Checker/1.0; +https://example.com)', 'eyJfdG9rZW4iOiJuSXFwSlpoVU5lV3pES1FIeUtDSTVCOGVyWTh2a2Rsc0Y0cW1WbjJtIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3dlYnNpdGUtOTE2MGEzN2MuZGZjLmlqaC5teWJsdWVob3N0Lm1lIiwicm91dGUiOiJob21lIn0sIl9mbGFzaCI6eyJvbGQiOltdLCJuZXciOltdfX0=', 1795532337),
+('ymtKNzNNmb9w4lY8K3KTwXrNuCekzL978F0ZvQFZ', NULL, '20.214.228.16', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36', 'eyJfdG9rZW4iOiJld0FQM0t5ME9qdVF3VW9XbUtIdmJTZHVnT1dEWGpKRXk4cjdlWUF6IiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795550116),
+('YuDsLwRw9keP8zbzeLFYoTHSbTSS1BOcVxRPFjyg', NULL, '136.124.34.168', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36 Edge/16.16299', 'eyJfdG9rZW4iOiJFYkQ4WmJqajZKbEVDWTh6ZWoxVmZ5RnEyaGlnT2xFdXppQXRYZDh2IiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3dlYnNpdGUtOTE2MGEzN2MuZGZjLmlqaC5teWJsdWVob3N0Lm1lIiwicm91dGUiOiJob21lIn0sIl9mbGFzaCI6eyJvbGQiOltdLCJuZXciOltdfX0=', 1795473266),
+('ZHrTNz3LJ5iCsOrhBcF2rAtRQq7ymjAvBxwrzmWi', NULL, '8.230.119.86', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', 'eyJfdG9rZW4iOiJ2TTlWTE9mUkRsaW9wS0llYk1BSkJGQkJBZGoxazgwajZuaVl3eDZiIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93d3cud2Vic2l0ZS05MTYwYTM3Yy5kZmMuaWpoLm15Ymx1ZWhvc3QubWUiLCJyb3V0ZSI6ImhvbWUifSwiX2ZsYXNoIjp7Im9sZCI6W10sIm5ldyI6W119fQ==', 1795455040),
+('ZKetPc0IT1j6UvCQBGQqVdegzLWavXxplIfrgrhW', NULL, '149.57.180.190', 'Mozilla/5.0 (X11; Linux aarch64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'eyJfdG9rZW4iOiIyQnhFRGs4dDdKU0liTUcxSzJ1eUlVbWlyWlR2TWJBNlliQlBKbWVQIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHBzOlwvXC93ZWJzaXRlLTkxNjBhMzdjLmRmYy5pamgubXlibHVlaG9zdC5tZSIsInJvdXRlIjoiaG9tZSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX19', 1795463733),
+('ZNZNKBmXH5d4meAVCMBpwRXTp37mKgVJ0BvtY0h9', NULL, '136.124.34.168', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_13_4) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/66.0.3359.139 Safari/537.36', 'eyJfdG9rZW4iOiJyRXpDSmRGbGppejBNSGJzMjdVRkdHQnRPWTlneDI4NWtCTkJKRElPIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cL3dlYnNpdGUtOTE2MGEzN2MuZGZjLmlqaC5teWJsdWVob3N0Lm1lIiwicm91dGUiOiJob21lIn0sIl9mbGFzaCI6eyJvbGQiOltdLCJuZXciOltdfX0=', 1795473266);
 
 -- --------------------------------------------------------
 
@@ -1670,13 +511,228 @@ INSERT INTO `sessions` (`id`, `user_id`, `ip_address`, `user_agent`, `payload`, 
 --
 
 CREATE TABLE `students` (
-  `student_id` int(10) UNSIGNED NOT NULL,
-  `tenant_id` int(11) DEFAULT NULL,
-  `first_name` varchar(50) NOT NULL,
-  `last_name` varchar(50) NOT NULL,
-  `grade` varchar(10) NOT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `user_id` bigint(20) UNSIGNED DEFAULT NULL
+  `student_id` int UNSIGNED NOT NULL,
+  `tenant_id` int DEFAULT NULL,
+  `first_name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `last_name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `preferred_name` varchar(80) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `phone` varchar(40) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `grade` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `user_id` bigint UNSIGNED DEFAULT NULL,
+  `address_line_1` varchar(160) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `address_line_2` varchar(160) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `city` varchar(80) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `state_province` varchar(80) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `postal_code` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `country` varchar(80) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `emergency_contact_name` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `emergency_contact_relationship` varchar(60) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `emergency_contact_phone` varchar(40) COLLATE utf8mb4_unicode_ci DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `students`
+--
+
+INSERT INTO `students` (`student_id`, `tenant_id`, `first_name`, `last_name`, `preferred_name`, `phone`, `grade`, `created_at`, `user_id`, `address_line_1`, `address_line_2`, `city`, `state_province`, `postal_code`, `country`, `emergency_contact_name`, `emergency_contact_relationship`, `emergency_contact_phone`) VALUES
+(5, 1, 'Bright', 'Sparks', NULL, NULL, 'Ungraded', '2026-11-26 00:00:00', 3, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `student_advising_requests`
+--
+
+CREATE TABLE `student_advising_requests` (
+  `id` bigint UNSIGNED NOT NULL,
+  `tenant_id` int NOT NULL,
+  `student_id` int UNSIGNED NOT NULL,
+  `advisor_teacher_id` int UNSIGNED DEFAULT NULL,
+  `topic` varchar(160) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `message` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `preferred_at` timestamp NULL DEFAULT NULL,
+  `scheduled_at` timestamp NULL DEFAULT NULL,
+  `status` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'requested',
+  `notes` text COLLATE utf8mb4_unicode_ci,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `student_attendance`
+--
+
+CREATE TABLE `student_attendance` (
+  `id` bigint UNSIGNED NOT NULL,
+  `tenant_id` int NOT NULL,
+  `student_id` int UNSIGNED NOT NULL,
+  `course_section_id` bigint UNSIGNED NOT NULL,
+  `recorded_on` date NOT NULL,
+  `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `minutes_late` smallint UNSIGNED DEFAULT NULL,
+  `notes` text COLLATE utf8mb4_unicode_ci,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `student_document_requests`
+--
+
+CREATE TABLE `student_document_requests` (
+  `id` bigint UNSIGNED NOT NULL,
+  `tenant_id` int NOT NULL,
+  `student_id` int UNSIGNED NOT NULL,
+  `document_type` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `purpose` varchar(160) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `status` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'requested',
+  `notes` text COLLATE utf8mb4_unicode_ci,
+  `requested_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `fulfilled_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `student_financial_awards`
+--
+
+CREATE TABLE `student_financial_awards` (
+  `id` bigint UNSIGNED NOT NULL,
+  `tenant_id` int NOT NULL,
+  `student_id` int UNSIGNED NOT NULL,
+  `award_type` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `title` varchar(160) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `status` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'pending',
+  `amount_cents` bigint UNSIGNED NOT NULL DEFAULT '0',
+  `requirements` text COLLATE utf8mb4_unicode_ci,
+  `awarded_at` date DEFAULT NULL,
+  `disbursed_at` date DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `student_holds`
+--
+
+CREATE TABLE `student_holds` (
+  `id` bigint UNSIGNED NOT NULL,
+  `tenant_id` int NOT NULL,
+  `student_id` int UNSIGNED NOT NULL,
+  `type` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `title` varchar(160) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `details` text COLLATE utf8mb4_unicode_ci,
+  `severity` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'warning',
+  `resolution_steps` text COLLATE utf8mb4_unicode_ci,
+  `due_at` date DEFAULT NULL,
+  `resolved_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `student_invoices`
+--
+
+CREATE TABLE `student_invoices` (
+  `id` bigint UNSIGNED NOT NULL,
+  `tenant_id` int NOT NULL,
+  `student_id` int UNSIGNED NOT NULL,
+  `invoice_number` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `description` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `amount_cents` bigint UNSIGNED NOT NULL,
+  `due_at` date DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `student_messages`
+--
+
+CREATE TABLE `student_messages` (
+  `id` bigint UNSIGNED NOT NULL,
+  `tenant_id` int NOT NULL,
+  `student_id` int UNSIGNED NOT NULL,
+  `created_by` bigint UNSIGNED NOT NULL,
+  `title` varchar(160) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `body` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `published_at` timestamp NULL DEFAULT NULL,
+  `read_at` timestamp NULL DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `student_payments`
+--
+
+CREATE TABLE `student_payments` (
+  `id` bigint UNSIGNED NOT NULL,
+  `tenant_id` int NOT NULL,
+  `invoice_id` bigint UNSIGNED NOT NULL,
+  `amount_cents` bigint UNSIGNED NOT NULL,
+  `received_at` datetime NOT NULL,
+  `reference` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `student_payment_plans`
+--
+
+CREATE TABLE `student_payment_plans` (
+  `id` bigint UNSIGNED NOT NULL,
+  `tenant_id` int NOT NULL,
+  `student_id` int UNSIGNED NOT NULL,
+  `title` varchar(160) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `status` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'active',
+  `total_cents` bigint UNSIGNED NOT NULL,
+  `installment_cents` bigint UNSIGNED NOT NULL,
+  `installments_count` tinyint UNSIGNED NOT NULL,
+  `paid_installments` tinyint UNSIGNED NOT NULL DEFAULT '0',
+  `starts_at` date DEFAULT NULL,
+  `next_due_at` date DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `student_support_requests`
+--
+
+CREATE TABLE `student_support_requests` (
+  `id` bigint UNSIGNED NOT NULL,
+  `tenant_id` int NOT NULL,
+  `student_id` int UNSIGNED NOT NULL,
+  `category` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `subject` varchar(160) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `details` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `status` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'open',
+  `response` text COLLATE utf8mb4_unicode_ci,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -1686,13 +742,13 @@ CREATE TABLE `students` (
 --
 
 CREATE TABLE `teachers` (
-  `teacher_id` int(10) UNSIGNED NOT NULL,
-  `tenant_id` int(11) NOT NULL,
-  `first_name` varchar(50) NOT NULL,
-  `last_name` varchar(50) NOT NULL,
-  `subject` varchar(100) NOT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `user_id` bigint(20) UNSIGNED DEFAULT NULL
+  `teacher_id` int UNSIGNED NOT NULL,
+  `tenant_id` int NOT NULL,
+  `first_name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `last_name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `subject` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `user_id` bigint UNSIGNED DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -1700,7 +756,7 @@ CREATE TABLE `teachers` (
 --
 
 INSERT INTO `teachers` (`teacher_id`, `tenant_id`, `first_name`, `last_name`, `subject`, `created_at`, `user_id`) VALUES
-(3, 1, 'Fina', 'James', 'Math', '2026-11-18 21:53:02', NULL);
+(5, 1, 'Xavier', 'Ellis', 'General', '2026-11-23 00:49:17', 4);
 
 -- --------------------------------------------------------
 
@@ -1709,10 +765,10 @@ INSERT INTO `teachers` (`teacher_id`, `tenant_id`, `first_name`, `last_name`, `s
 --
 
 CREATE TABLE `teams` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `slug` varchar(255) NOT NULL,
-  `is_personal` tinyint(1) NOT NULL DEFAULT 0,
+  `id` bigint UNSIGNED NOT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `slug` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `is_personal` tinyint(1) NOT NULL DEFAULT '0',
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   `deleted_at` timestamp NULL DEFAULT NULL
@@ -1724,7 +780,10 @@ CREATE TABLE `teams` (
 
 INSERT INTO `teams` (`id`, `name`, `slug`, `is_personal`, `created_at`, `updated_at`, `deleted_at`) VALUES
 (1, 'Kane\'s Team', 'kanes-team', 1, '2026-11-18 22:01:52', '2026-11-18 22:01:52', NULL),
-(2, 'Deego Blaze\'s Team', 'deego-blazes-team', 1, '2026-11-18 22:17:17', '2026-11-18 22:17:17', NULL);
+(2, 'Deego Blaze\'s Team', 'deego-blazes-team', 1, '2026-11-18 22:17:17', '2026-11-18 22:17:17', NULL),
+(3, 'Bright Sparks\'s Team', 'bright-sparkss-team', 1, '2026-11-19 05:15:47', '2026-11-19 05:15:47', NULL),
+(4, 'Xavier Ellis\'s Team', 'xavier-elliss-team', 1, '2026-11-21 23:25:28', '2026-11-21 23:25:28', NULL),
+(5, 'Ran Tam', 'ran-tam', 0, '2026-11-23 00:29:05', '2026-11-23 00:30:16', '2026-11-23 00:30:16');
 
 -- --------------------------------------------------------
 
@@ -1733,12 +792,12 @@ INSERT INTO `teams` (`id`, `name`, `slug`, `is_personal`, `created_at`, `updated
 --
 
 CREATE TABLE `team_invitations` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `code` varchar(64) NOT NULL,
-  `team_id` bigint(20) UNSIGNED NOT NULL,
-  `email` varchar(255) NOT NULL,
-  `role` varchar(255) NOT NULL,
-  `invited_by` bigint(20) UNSIGNED NOT NULL,
+  `id` bigint UNSIGNED NOT NULL,
+  `code` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `team_id` bigint UNSIGNED NOT NULL,
+  `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `role` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `invited_by` bigint UNSIGNED NOT NULL,
   `expires_at` timestamp NULL DEFAULT NULL,
   `accepted_at` timestamp NULL DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
@@ -1752,10 +811,10 @@ CREATE TABLE `team_invitations` (
 --
 
 CREATE TABLE `team_members` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `team_id` bigint(20) UNSIGNED NOT NULL,
-  `user_id` bigint(20) UNSIGNED NOT NULL,
-  `role` varchar(255) NOT NULL,
+  `id` bigint UNSIGNED NOT NULL,
+  `team_id` bigint UNSIGNED NOT NULL,
+  `user_id` bigint UNSIGNED NOT NULL,
+  `role` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1766,7 +825,8 @@ CREATE TABLE `team_members` (
 
 INSERT INTO `team_members` (`id`, `team_id`, `user_id`, `role`, `created_at`, `updated_at`) VALUES
 (1, 1, 1, 'owner', '2026-11-18 22:01:52', '2026-11-18 22:01:52'),
-(2, 2, 2, 'owner', '2026-11-18 22:17:17', '2026-11-18 22:17:17');
+(3, 3, 3, 'owner', '2026-11-19 05:15:47', '2026-11-19 05:15:47'),
+(4, 4, 4, 'owner', '2026-11-21 23:25:28', '2026-11-21 23:25:28');
 
 -- --------------------------------------------------------
 
@@ -1775,19 +835,71 @@ INSERT INTO `team_members` (`id`, `team_id`, `user_id`, `role`, `created_at`, `u
 --
 
 CREATE TABLE `tenants` (
-  `tenant_id` int(10) UNSIGNED NOT NULL,
-  `school_name` varchar(100) NOT NULL,
-  `address` varchar(200) DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
+  `tenant_id` int UNSIGNED NOT NULL,
+  `school_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `address` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `address_line_2` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `city` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `state_province` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `postal_code` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `country` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `graduation_credits_required` smallint UNSIGNED NOT NULL DEFAULT '120'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `tenants`
 --
 
-INSERT INTO `tenants` (`tenant_id`, `school_name`, `address`, `created_at`) VALUES
-(1, 'Mary', NULL, '2026-11-18 22:01:51'),
-(2, 'University of Economics', NULL, '2026-11-18 22:17:17');
+INSERT INTO `tenants` (`tenant_id`, `school_name`, `address`, `address_line_2`, `city`, `state_province`, `postal_code`, `country`, `created_at`, `graduation_credits_required`) VALUES
+(1, 'Mary', NULL, NULL, NULL, NULL, NULL, NULL, '2026-11-18 22:01:51', 120),
+(2, 'University of Economics', NULL, NULL, NULL, NULL, NULL, NULL, '2026-11-18 22:17:17', 120);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `tenant_grading_scales`
+--
+
+CREATE TABLE `tenant_grading_scales` (
+  `id` bigint UNSIGNED NOT NULL,
+  `tenant_id` int NOT NULL,
+  `letter_grade` varchar(12) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `minimum_percent` decimal(5,2) NOT NULL,
+  `gpa_points` decimal(3,2) NOT NULL,
+  `created_at` timestamp NULL DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `tenant_grading_scales`
+--
+
+INSERT INTO `tenant_grading_scales` (`id`, `tenant_id`, `letter_grade`, `minimum_percent`, `gpa_points`, `created_at`, `updated_at`) VALUES
+(13, 2, 'A', 93.00, 4.00, '2026-11-21 21:22:17', '2026-11-21 21:22:17'),
+(14, 2, 'A-', 90.00, 3.70, '2026-11-21 21:22:17', '2026-11-21 21:22:17'),
+(15, 2, 'B+', 87.00, 3.30, '2026-11-21 21:22:17', '2026-11-21 21:22:17'),
+(16, 2, 'B', 83.00, 3.00, '2026-11-21 21:22:17', '2026-11-21 21:22:17'),
+(17, 2, 'B-', 80.00, 2.70, '2026-11-21 21:22:17', '2026-11-21 21:22:17'),
+(18, 2, 'C+', 77.00, 2.30, '2026-11-21 21:22:17', '2026-11-21 21:22:17'),
+(19, 2, 'C', 73.00, 2.00, '2026-11-21 21:22:17', '2026-11-21 21:22:17'),
+(20, 2, 'C-', 70.00, 1.70, '2026-11-21 21:22:17', '2026-11-21 21:22:17'),
+(21, 2, 'D+', 67.00, 1.30, '2026-11-21 21:22:17', '2026-11-21 21:22:17'),
+(22, 2, 'D', 63.00, 1.00, '2026-11-21 21:22:17', '2026-11-21 21:22:17'),
+(23, 2, 'D-', 60.00, 0.70, '2026-11-21 21:22:17', '2026-11-21 21:22:17'),
+(24, 2, 'F', 0.00, 0.00, '2026-11-21 21:22:17', '2026-11-21 21:22:17'),
+(61, 1, 'A', 95.00, 4.00, '2026-11-22 23:47:32', '2026-11-22 23:47:32'),
+(62, 1, 'A-', 85.00, 3.70, '2026-11-22 23:47:32', '2026-11-22 23:47:32'),
+(63, 1, 'B+', 75.00, 3.30, '2026-11-22 23:47:32', '2026-11-22 23:47:32'),
+(64, 1, 'B', 70.00, 3.00, '2026-11-22 23:47:32', '2026-11-22 23:47:32'),
+(65, 1, 'B-', 65.00, 2.70, '2026-11-22 23:47:32', '2026-11-22 23:47:32'),
+(66, 1, 'C+', 60.00, 2.30, '2026-11-22 23:47:32', '2026-11-22 23:47:32'),
+(67, 1, 'C', 55.00, 2.00, '2026-11-22 23:47:32', '2026-11-22 23:47:32'),
+(68, 1, 'C-', 50.00, 1.70, '2026-11-22 23:47:32', '2026-11-22 23:47:32'),
+(69, 1, 'D+', 45.00, 1.30, '2026-11-22 23:47:32', '2026-11-22 23:47:32'),
+(70, 1, 'D', 40.00, 1.00, '2026-11-22 23:47:32', '2026-11-22 23:47:32'),
+(71, 1, 'D-', 35.00, 0.70, '2026-11-22 23:47:32', '2026-11-22 23:47:32'),
+(72, 1, 'F', 0.00, 0.00, '2026-11-22 23:47:32', '2026-11-22 23:47:32');
 
 -- --------------------------------------------------------
 
@@ -1796,10 +908,10 @@ INSERT INTO `tenants` (`tenant_id`, `school_name`, `address`, `created_at`) VALU
 --
 
 CREATE TABLE `tenant_roles` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `tenant_id` int(11) NOT NULL,
-  `name` varchar(80) NOT NULL,
-  `is_system` tinyint(1) NOT NULL DEFAULT 0,
+  `id` bigint UNSIGNED NOT NULL,
+  `tenant_id` int NOT NULL,
+  `name` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `is_system` tinyint(1) NOT NULL DEFAULT '0',
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1814,7 +926,9 @@ INSERT INTO `tenant_roles` (`id`, `tenant_id`, `name`, `is_system`, `created_at`
 (3, 2, 'Administrator', 1, '2026-11-19 01:56:29', '2026-11-19 01:56:29'),
 (4, 2, 'Student', 1, '2026-11-19 01:56:29', '2026-11-19 01:56:29'),
 (5, 1, 'Teacher', 1, '2026-11-19 02:52:28', '2026-11-19 02:52:28'),
-(6, 2, 'Teacher', 1, '2026-11-19 02:52:28', '2026-11-19 02:52:28');
+(6, 2, 'Teacher', 1, '2026-11-19 02:52:28', '2026-11-19 02:52:28'),
+(7, 1, 'Finance', 1, '2026-11-21 21:22:17', '2026-11-21 21:22:17'),
+(8, 2, 'Finance', 1, '2026-11-21 21:22:17', '2026-11-21 21:22:17');
 
 -- --------------------------------------------------------
 
@@ -1823,8 +937,8 @@ INSERT INTO `tenant_roles` (`id`, `tenant_id`, `name`, `is_system`, `created_at`
 --
 
 CREATE TABLE `tenant_role_permissions` (
-  `tenant_role_id` bigint(20) UNSIGNED NOT NULL,
-  `permission` varchar(100) NOT NULL
+  `tenant_role_id` bigint UNSIGNED NOT NULL,
+  `permission` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
@@ -1832,66 +946,230 @@ CREATE TABLE `tenant_role_permissions` (
 --
 
 INSERT INTO `tenant_role_permissions` (`tenant_role_id`, `permission`) VALUES
+(1, 'advising.manage'),
+(1, 'advising.request'),
+(1, 'advising.view'),
+(1, 'assignments.manage'),
+(1, 'assignments.submit'),
+(1, 'assignments.view'),
+(1, 'attendance.manage'),
+(1, 'attendance.view'),
 (1, 'catalog.view'),
+(1, 'communications.manage'),
+(1, 'communications.view'),
 (1, 'course-content.manage'),
 (1, 'courses.create'),
 (1, 'courses.delete'),
 (1, 'courses.update'),
 (1, 'courses.view'),
+(1, 'documents.manage'),
+(1, 'documents.request'),
+(1, 'documents.view'),
 (1, 'enrollments.create'),
 (1, 'enrollments.delete'),
 (1, 'enrollments.update'),
 (1, 'enrollments.view'),
+(1, 'finance.manage'),
+(1, 'finance.view'),
+(1, 'financial-aid.manage'),
+(1, 'financial-aid.view'),
+(1, 'grades.manage'),
+(1, 'grades.view'),
+(1, 'holds.manage'),
+(1, 'holds.view'),
+(1, 'lesson-progress.update'),
+(1, 'messages.manage'),
+(1, 'messages.view'),
+(1, 'payment-plans.manage'),
+(1, 'payment-plans.view'),
 (1, 'reports.create'),
 (1, 'reports.view'),
+(1, 'resources.manage'),
+(1, 'resources.view'),
 (1, 'roles.manage'),
+(1, 'schedule.view'),
 (1, 'sections.manage'),
+(1, 'student-profile.update'),
+(1, 'student-profile.view'),
 (1, 'students.create'),
 (1, 'students.delete'),
 (1, 'students.update'),
 (1, 'students.view'),
+(1, 'support.manage'),
+(1, 'support.request'),
+(1, 'support.view'),
 (1, 'teachers.create'),
 (1, 'teachers.delete'),
 (1, 'teachers.update'),
 (1, 'teachers.view'),
 (1, 'terms.manage'),
+(1, 'tuition.pay'),
+(1, 'tuition.view'),
 (1, 'users.manage'),
+(2, 'advising.request'),
+(2, 'advising.view'),
+(2, 'assignments.submit'),
+(2, 'assignments.view'),
+(2, 'attendance.view'),
 (2, 'catalog.view'),
+(2, 'communications.view'),
+(2, 'documents.request'),
+(2, 'documents.view'),
 (2, 'enrollments.create'),
 (2, 'enrollments.delete'),
 (2, 'enrollments.view'),
+(2, 'financial-aid.view'),
+(2, 'grades.view'),
+(2, 'holds.view'),
+(2, 'lesson-progress.update'),
+(2, 'messages.view'),
+(2, 'payment-plans.view'),
+(2, 'resources.view'),
+(2, 'schedule.view'),
+(2, 'student-profile.update'),
+(2, 'student-profile.view'),
+(2, 'support.request'),
+(2, 'support.view'),
+(2, 'tuition.pay'),
+(2, 'tuition.view'),
+(3, 'advising.manage'),
+(3, 'advising.request'),
+(3, 'advising.view'),
+(3, 'assignments.manage'),
+(3, 'assignments.submit'),
+(3, 'assignments.view'),
+(3, 'attendance.manage'),
+(3, 'attendance.view'),
 (3, 'catalog.view'),
+(3, 'communications.manage'),
+(3, 'communications.view'),
 (3, 'course-content.manage'),
 (3, 'courses.create'),
 (3, 'courses.delete'),
 (3, 'courses.update'),
 (3, 'courses.view'),
+(3, 'documents.manage'),
+(3, 'documents.request'),
+(3, 'documents.view'),
 (3, 'enrollments.create'),
 (3, 'enrollments.delete'),
 (3, 'enrollments.update'),
 (3, 'enrollments.view'),
+(3, 'finance.manage'),
+(3, 'finance.view'),
+(3, 'financial-aid.manage'),
+(3, 'financial-aid.view'),
+(3, 'grades.manage'),
+(3, 'grades.view'),
+(3, 'holds.manage'),
+(3, 'holds.view'),
+(3, 'lesson-progress.update'),
+(3, 'messages.manage'),
+(3, 'messages.view'),
+(3, 'payment-plans.manage'),
+(3, 'payment-plans.view'),
 (3, 'reports.create'),
 (3, 'reports.view'),
+(3, 'resources.manage'),
+(3, 'resources.view'),
 (3, 'roles.manage'),
+(3, 'schedule.view'),
 (3, 'sections.manage'),
+(3, 'student-profile.update'),
+(3, 'student-profile.view'),
 (3, 'students.create'),
 (3, 'students.delete'),
 (3, 'students.update'),
 (3, 'students.view'),
+(3, 'support.manage'),
+(3, 'support.request'),
+(3, 'support.view'),
 (3, 'teachers.create'),
 (3, 'teachers.delete'),
 (3, 'teachers.update'),
 (3, 'teachers.view'),
 (3, 'terms.manage'),
+(3, 'tuition.pay'),
+(3, 'tuition.view'),
 (3, 'users.manage'),
+(4, 'advising.request'),
+(4, 'advising.view'),
+(4, 'assignments.submit'),
+(4, 'assignments.view'),
+(4, 'attendance.view'),
 (4, 'catalog.view'),
+(4, 'communications.view'),
+(4, 'documents.request'),
+(4, 'documents.view'),
 (4, 'enrollments.create'),
 (4, 'enrollments.delete'),
 (4, 'enrollments.view'),
+(4, 'financial-aid.view'),
+(4, 'grades.view'),
+(4, 'holds.view'),
+(4, 'lesson-progress.update'),
+(4, 'messages.view'),
+(4, 'payment-plans.view'),
+(4, 'resources.view'),
+(4, 'schedule.view'),
+(4, 'student-profile.update'),
+(4, 'student-profile.view'),
+(4, 'support.request'),
+(4, 'support.view'),
+(4, 'tuition.pay'),
+(4, 'tuition.view'),
+(5, 'advising.manage'),
+(5, 'advising.view'),
+(5, 'assignments.manage'),
+(5, 'assignments.view'),
+(5, 'attendance.manage'),
+(5, 'attendance.view'),
+(5, 'communications.manage'),
+(5, 'communications.view'),
 (5, 'course-content.manage'),
 (5, 'courses.view'),
+(5, 'grades.manage'),
+(5, 'grades.view'),
+(5, 'messages.manage'),
+(5, 'messages.view'),
+(5, 'resources.manage'),
+(5, 'resources.view'),
+(5, 'schedule.view'),
+(5, 'students.view'),
+(5, 'support.manage'),
+(5, 'support.view'),
+(6, 'advising.manage'),
+(6, 'advising.view'),
+(6, 'assignments.manage'),
+(6, 'assignments.view'),
+(6, 'attendance.manage'),
+(6, 'attendance.view'),
+(6, 'communications.manage'),
+(6, 'communications.view'),
 (6, 'course-content.manage'),
-(6, 'courses.view');
+(6, 'courses.view'),
+(6, 'grades.manage'),
+(6, 'grades.view'),
+(6, 'messages.manage'),
+(6, 'messages.view'),
+(6, 'resources.manage'),
+(6, 'resources.view'),
+(6, 'schedule.view'),
+(6, 'students.view'),
+(6, 'support.manage'),
+(6, 'support.view'),
+(7, 'finance.manage'),
+(7, 'finance.view'),
+(7, 'financial-aid.manage'),
+(7, 'financial-aid.view'),
+(7, 'payment-plans.manage'),
+(7, 'payment-plans.view'),
+(8, 'finance.manage'),
+(8, 'finance.view'),
+(8, 'financial-aid.manage'),
+(8, 'financial-aid.view'),
+(8, 'payment-plans.manage'),
+(8, 'payment-plans.view');
 
 -- --------------------------------------------------------
 
@@ -1900,18 +1178,20 @@ INSERT INTO `tenant_role_permissions` (`tenant_role_id`, `permission`) VALUES
 --
 
 CREATE TABLE `users` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `tenant_id` int(11) NOT NULL,
-  `tenant_role_id` bigint(20) UNSIGNED DEFAULT NULL,
-  `name` varchar(255) NOT NULL,
-  `email` varchar(255) NOT NULL,
+  `id` bigint UNSIGNED NOT NULL,
+  `tenant_id` int NOT NULL,
+  `tenant_role_id` bigint UNSIGNED DEFAULT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `deactivated_at` timestamp NULL DEFAULT NULL,
   `email_verified_at` timestamp NULL DEFAULT NULL,
-  `password` varchar(255) NOT NULL,
-  `current_team_id` bigint(20) UNSIGNED DEFAULT NULL,
-  `two_factor_secret` text DEFAULT NULL,
-  `two_factor_recovery_codes` text DEFAULT NULL,
+  `password` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `current_team_id` bigint UNSIGNED DEFAULT NULL,
+  `two_factor_secret` text COLLATE utf8mb4_unicode_ci,
+  `two_factor_recovery_codes` text COLLATE utf8mb4_unicode_ci,
   `two_factor_confirmed_at` timestamp NULL DEFAULT NULL,
-  `remember_token` varchar(100) DEFAULT NULL,
+  `remember_token` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1920,9 +1200,10 @@ CREATE TABLE `users` (
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `tenant_id`, `tenant_role_id`, `name`, `email`, `email_verified_at`, `password`, `current_team_id`, `two_factor_secret`, `two_factor_recovery_codes`, `two_factor_confirmed_at`, `remember_token`, `created_at`, `updated_at`) VALUES
-(1, 1, 1, 'Kane', 'mkane@gmail.com', NULL, '$2y$12$3oNzwGaOMdHW0TvLi8f7n.0vhVF.gyQ9bED8Tp0w7HtyI/YEGyGIq', 1, NULL, NULL, NULL, NULL, '2026-11-18 22:01:52', '2026-11-18 22:01:52'),
-(2, 2, 3, 'Deego Blaze', 'deegoblaze@outlook.com', NULL, '$2y$12$9TIZCS8SSC/uTOc.OkJngeKM.4yjXxsu97QXwxfnWY/ZYEkM/QoHW', 2, NULL, NULL, NULL, NULL, '2026-11-18 22:17:17', '2026-11-18 22:17:17');
+INSERT INTO `users` (`id`, `tenant_id`, `tenant_role_id`, `name`, `email`, `is_active`, `deactivated_at`, `email_verified_at`, `password`, `current_team_id`, `two_factor_secret`, `two_factor_recovery_codes`, `two_factor_confirmed_at`, `remember_token`, `created_at`, `updated_at`) VALUES
+(1, 1, 1, 'Kane', 'mkane@gmail.com', 1, NULL, NULL, '$2y$12$3oNzwGaOMdHW0TvLi8f7n.0vhVF.gyQ9bED8Tp0w7HtyI/YEGyGIq', 1, NULL, NULL, NULL, NULL, '2026-11-18 22:01:52', '2026-11-23 00:30:16'),
+(3, 1, 2, 'Bright Sparks', 'bsparks@gmail.com', 1, NULL, NULL, '$2y$12$lK876xS.rkki8yLesjcbJ.AByZRxCRdpOMbkp/wabaaAihJdnULJu', 3, NULL, NULL, NULL, NULL, '2026-11-19 05:15:47', '2026-11-22 22:25:45'),
+(4, 1, 5, 'Xavier Ellis', 'xellis@gmail.com', 1, NULL, NULL, '$2y$12$GshyXKcRE/ohEPmKI57nT.SY4376TVS3bEU3JjVfXckCsse3HhsXm', 4, NULL, NULL, NULL, NULL, '2026-11-21 23:25:28', '2026-11-22 22:25:48');
 
 --
 -- Indexes for dumped tables
@@ -1937,6 +1218,27 @@ ALTER TABLE `academic_terms`
   ADD KEY `academic_terms_tenant_id_index` (`tenant_id`);
 
 --
+-- Indexes for table `assignments`
+--
+ALTER TABLE `assignments`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `assignments_id_tenant_id_unique` (`id`,`tenant_id`),
+  ADD KEY `assignments_tenant_id_course_section_id_due_at_index` (`tenant_id`,`course_section_id`,`due_at`),
+  ADD KEY `assignments_course_section_id_tenant_id_foreign` (`course_section_id`,`tenant_id`),
+  ADD KEY `assignments_created_by_tenant_id_foreign` (`created_by`,`tenant_id`),
+  ADD KEY `assignments_tenant_id_index` (`tenant_id`);
+
+--
+-- Indexes for table `assignment_submissions`
+--
+ALTER TABLE `assignment_submissions`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `assignment_submissions_assignment_id_student_id_unique` (`assignment_id`,`student_id`),
+  ADD KEY `assignment_submissions_assignment_id_tenant_id_foreign` (`assignment_id`,`tenant_id`),
+  ADD KEY `assignment_submissions_student_id_tenant_id_foreign` (`student_id`,`tenant_id`),
+  ADD KEY `assignment_submissions_tenant_id_index` (`tenant_id`);
+
+--
 -- Indexes for table `cache`
 --
 ALTER TABLE `cache`
@@ -1949,6 +1251,15 @@ ALTER TABLE `cache`
 ALTER TABLE `cache_locks`
   ADD PRIMARY KEY (`key`),
   ADD KEY `cache_locks_expiration_index` (`expiration`);
+
+--
+-- Indexes for table `campus_posts`
+--
+ALTER TABLE `campus_posts`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `campus_posts_tenant_id_published_at_index` (`tenant_id`,`published_at`),
+  ADD KEY `campus_posts_created_by_tenant_id_foreign` (`created_by`,`tenant_id`),
+  ADD KEY `campus_posts_tenant_id_index` (`tenant_id`);
 
 --
 -- Indexes for table `courses`
@@ -1970,10 +1281,20 @@ ALTER TABLE `course_prerequisites`
   ADD PRIMARY KEY (`course_id`,`prerequisite_course_id`);
 
 --
+-- Indexes for table `course_resources`
+--
+ALTER TABLE `course_resources`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `course_resources_course_section_id_tenant_id_foreign` (`course_section_id`,`tenant_id`),
+  ADD KEY `course_resources_uploaded_by_tenant_id_foreign` (`uploaded_by`,`tenant_id`),
+  ADD KEY `course_resources_tenant_id_index` (`tenant_id`);
+
+--
 -- Indexes for table `course_sections`
 --
 ALTER TABLE `course_sections`
   ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `course_sections_id_tenant_id_unique` (`id`,`tenant_id`),
   ADD KEY `course_sections_tenant_id_index` (`tenant_id`),
   ADD KEY `course_sections_course_id_index` (`course_id`),
   ADD KEY `course_sections_academic_term_id_index` (`academic_term_id`),
@@ -1994,6 +1315,15 @@ ALTER TABLE `failed_jobs`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `failed_jobs_uuid_unique` (`uuid`),
   ADD KEY `failed_jobs_connection_queue_failed_at_index` (`connection`,`queue`,`failed_at`);
+
+--
+-- Indexes for table `grade_comment_banks`
+--
+ALTER TABLE `grade_comment_banks`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `grade_comment_banks_tenant_id_created_by_title_unique` (`tenant_id`,`created_by`,`title`),
+  ADD KEY `grade_comment_banks_created_by_tenant_id_foreign` (`created_by`,`tenant_id`),
+  ADD KEY `grade_comment_banks_tenant_id_index` (`tenant_id`);
 
 --
 -- Indexes for table `jobs`
@@ -2041,7 +1371,8 @@ ALTER TABLE `password_reset_tokens`
 --
 ALTER TABLE `reports`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `reports_user_id_foreign` (`user_id`);
+  ADD KEY `reports_user_id_foreign` (`user_id`),
+  ADD KEY `reports_tenant_id_index` (`tenant_id`);
 
 --
 -- Indexes for table `sessions`
@@ -2057,7 +1388,111 @@ ALTER TABLE `sessions`
 ALTER TABLE `students`
   ADD PRIMARY KEY (`student_id`),
   ADD UNIQUE KEY `students_user_id_unique` (`user_id`),
+  ADD UNIQUE KEY `students_student_id_tenant_id_unique` (`student_id`,`tenant_id`),
   ADD KEY `students_tenant_id_index` (`tenant_id`);
+
+--
+-- Indexes for table `student_advising_requests`
+--
+ALTER TABLE `student_advising_requests`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `student_advising_requests_id_tenant_id_unique` (`id`,`tenant_id`),
+  ADD KEY `advising_tenant_student_status_idx` (`tenant_id`,`student_id`,`status`),
+  ADD KEY `student_advising_requests_student_id_tenant_id_foreign` (`student_id`,`tenant_id`),
+  ADD KEY `student_advising_requests_advisor_teacher_id_foreign` (`advisor_teacher_id`),
+  ADD KEY `student_advising_requests_tenant_id_index` (`tenant_id`);
+
+--
+-- Indexes for table `student_attendance`
+--
+ALTER TABLE `student_attendance`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `student_attendance_id_tenant_id_unique` (`id`,`tenant_id`),
+  ADD UNIQUE KEY `attendance_student_section_date_unique` (`student_id`,`course_section_id`,`recorded_on`),
+  ADD KEY `attendance_tenant_student_date_idx` (`tenant_id`,`student_id`,`recorded_on`),
+  ADD KEY `student_attendance_student_id_tenant_id_foreign` (`student_id`,`tenant_id`),
+  ADD KEY `student_attendance_course_section_id_tenant_id_foreign` (`course_section_id`,`tenant_id`),
+  ADD KEY `student_attendance_tenant_id_index` (`tenant_id`);
+
+--
+-- Indexes for table `student_document_requests`
+--
+ALTER TABLE `student_document_requests`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `student_document_requests_id_tenant_id_unique` (`id`,`tenant_id`),
+  ADD KEY `doc_reqs_tenant_student_date_idx` (`tenant_id`,`student_id`,`requested_at`),
+  ADD KEY `student_document_requests_student_id_tenant_id_foreign` (`student_id`,`tenant_id`),
+  ADD KEY `student_document_requests_tenant_id_index` (`tenant_id`);
+
+--
+-- Indexes for table `student_financial_awards`
+--
+ALTER TABLE `student_financial_awards`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `student_financial_awards_id_tenant_id_unique` (`id`,`tenant_id`),
+  ADD KEY `awards_tenant_student_status_idx` (`tenant_id`,`student_id`,`status`),
+  ADD KEY `student_financial_awards_student_id_tenant_id_foreign` (`student_id`,`tenant_id`),
+  ADD KEY `student_financial_awards_tenant_id_index` (`tenant_id`);
+
+--
+-- Indexes for table `student_holds`
+--
+ALTER TABLE `student_holds`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `student_holds_id_tenant_id_unique` (`id`,`tenant_id`),
+  ADD KEY `holds_tenant_student_open_idx` (`tenant_id`,`student_id`,`resolved_at`),
+  ADD KEY `student_holds_student_id_tenant_id_foreign` (`student_id`,`tenant_id`),
+  ADD KEY `student_holds_tenant_id_index` (`tenant_id`);
+
+--
+-- Indexes for table `student_invoices`
+--
+ALTER TABLE `student_invoices`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `student_invoices_tenant_id_invoice_number_unique` (`tenant_id`,`invoice_number`),
+  ADD UNIQUE KEY `student_invoices_id_tenant_id_unique` (`id`,`tenant_id`),
+  ADD KEY `student_invoices_student_id_tenant_id_foreign` (`student_id`,`tenant_id`),
+  ADD KEY `student_invoices_tenant_id_index` (`tenant_id`);
+
+--
+-- Indexes for table `student_messages`
+--
+ALTER TABLE `student_messages`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `student_messages_id_tenant_id_unique` (`id`,`tenant_id`),
+  ADD KEY `messages_tenant_student_published_idx` (`tenant_id`,`student_id`,`published_at`),
+  ADD KEY `student_messages_student_id_tenant_id_foreign` (`student_id`,`tenant_id`),
+  ADD KEY `student_messages_created_by_tenant_id_foreign` (`created_by`,`tenant_id`),
+  ADD KEY `student_messages_tenant_id_index` (`tenant_id`);
+
+--
+-- Indexes for table `student_payments`
+--
+ALTER TABLE `student_payments`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `student_payments_tenant_id_received_at_index` (`tenant_id`,`received_at`),
+  ADD KEY `student_payments_invoice_id_tenant_id_foreign` (`invoice_id`,`tenant_id`),
+  ADD KEY `student_payments_tenant_id_index` (`tenant_id`);
+
+--
+-- Indexes for table `student_payment_plans`
+--
+ALTER TABLE `student_payment_plans`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `student_payment_plans_id_tenant_id_unique` (`id`,`tenant_id`),
+  ADD KEY `plans_tenant_student_status_idx` (`tenant_id`,`student_id`,`status`),
+  ADD KEY `student_payment_plans_student_id_tenant_id_foreign` (`student_id`,`tenant_id`),
+  ADD KEY `student_payment_plans_tenant_id_index` (`tenant_id`);
+
+--
+-- Indexes for table `student_support_requests`
+--
+ALTER TABLE `student_support_requests`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `student_support_requests_id_tenant_id_unique` (`id`,`tenant_id`),
+  ADD KEY `support_tenant_student_status_idx` (`tenant_id`,`student_id`,`status`),
+  ADD KEY `student_support_requests_student_id_tenant_id_foreign` (`student_id`,`tenant_id`),
+  ADD KEY `student_support_requests_tenant_id_index` (`tenant_id`);
 
 --
 -- Indexes for table `teachers`
@@ -2097,6 +1532,15 @@ ALTER TABLE `tenants`
   ADD PRIMARY KEY (`tenant_id`);
 
 --
+-- Indexes for table `tenant_grading_scales`
+--
+ALTER TABLE `tenant_grading_scales`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `tenant_grading_scales_tenant_id_letter_grade_unique` (`tenant_id`,`letter_grade`),
+  ADD UNIQUE KEY `tenant_grading_scales_tenant_id_minimum_percent_unique` (`tenant_id`,`minimum_percent`),
+  ADD KEY `tenant_grading_scales_tenant_id_index` (`tenant_id`);
+
+--
 -- Indexes for table `tenant_roles`
 --
 ALTER TABLE `tenant_roles`
@@ -2116,6 +1560,7 @@ ALTER TABLE `tenant_role_permissions`
 ALTER TABLE `users`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `users_email_unique` (`email`),
+  ADD UNIQUE KEY `users_id_tenant_id_unique` (`id`,`tenant_id`),
   ADD KEY `users_current_team_id_foreign` (`current_team_id`),
   ADD KEY `users_tenant_role_id_index` (`tenant_role_id`);
 
@@ -2127,125 +1572,254 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `academic_terms`
 --
 ALTER TABLE `academic_terms`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
+-- AUTO_INCREMENT for table `assignments`
+--
+ALTER TABLE `assignments`
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `assignment_submissions`
+--
+ALTER TABLE `assignment_submissions`
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `campus_posts`
+--
+ALTER TABLE `campus_posts`
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `courses`
 --
 ALTER TABLE `courses`
-  MODIFY `course_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `course_id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `course_modules`
 --
 ALTER TABLE `course_modules`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `course_resources`
+--
+ALTER TABLE `course_resources`
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `course_sections`
 --
 ALTER TABLE `course_sections`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `enrollments`
 --
 ALTER TABLE `enrollments`
-  MODIFY `enrollment_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `enrollment_id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `failed_jobs`
 --
 ALTER TABLE `failed_jobs`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `grade_comment_banks`
+--
+ALTER TABLE `grade_comment_banks`
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `jobs`
 --
 ALTER TABLE `jobs`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `lessons`
 --
 ALTER TABLE `lessons`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `lesson_progress`
 --
 ALTER TABLE `lesson_progress`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
+  MODIFY `id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=27;
 
 --
 -- AUTO_INCREMENT for table `reports`
 --
 ALTER TABLE `reports`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `students`
 --
 ALTER TABLE `students`
-  MODIFY `student_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `student_id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
+-- AUTO_INCREMENT for table `student_advising_requests`
+--
+ALTER TABLE `student_advising_requests`
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `student_attendance`
+--
+ALTER TABLE `student_attendance`
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `student_document_requests`
+--
+ALTER TABLE `student_document_requests`
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `student_financial_awards`
+--
+ALTER TABLE `student_financial_awards`
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `student_holds`
+--
+ALTER TABLE `student_holds`
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `student_invoices`
+--
+ALTER TABLE `student_invoices`
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `student_messages`
+--
+ALTER TABLE `student_messages`
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `student_payments`
+--
+ALTER TABLE `student_payments`
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `student_payment_plans`
+--
+ALTER TABLE `student_payment_plans`
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT for table `student_support_requests`
+--
+ALTER TABLE `student_support_requests`
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `teachers`
 --
 ALTER TABLE `teachers`
-  MODIFY `teacher_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `teacher_id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `teams`
 --
 ALTER TABLE `teams`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `team_invitations`
 --
 ALTER TABLE `team_invitations`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `team_members`
 --
 ALTER TABLE `team_members`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `tenants`
 --
 ALTER TABLE `tenants`
-  MODIFY `tenant_id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `tenant_id` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT for table `tenant_grading_scales`
+--
+ALTER TABLE `tenant_grading_scales`
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=73;
 
 --
 -- AUTO_INCREMENT for table `tenant_roles`
 --
 ALTER TABLE `tenant_roles`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- Constraints for dumped tables
 --
 
 --
+-- Constraints for table `assignments`
+--
+ALTER TABLE `assignments`
+  ADD CONSTRAINT `assignments_course_section_id_tenant_id_foreign` FOREIGN KEY (`course_section_id`,`tenant_id`) REFERENCES `course_sections` (`id`, `tenant_id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `assignments_created_by_tenant_id_foreign` FOREIGN KEY (`created_by`,`tenant_id`) REFERENCES `users` (`id`, `tenant_id`);
+
+--
+-- Constraints for table `assignment_submissions`
+--
+ALTER TABLE `assignment_submissions`
+  ADD CONSTRAINT `assignment_submissions_assignment_id_tenant_id_foreign` FOREIGN KEY (`assignment_id`,`tenant_id`) REFERENCES `assignments` (`id`, `tenant_id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `assignment_submissions_student_id_tenant_id_foreign` FOREIGN KEY (`student_id`,`tenant_id`) REFERENCES `students` (`student_id`, `tenant_id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `campus_posts`
+--
+ALTER TABLE `campus_posts`
+  ADD CONSTRAINT `campus_posts_created_by_tenant_id_foreign` FOREIGN KEY (`created_by`,`tenant_id`) REFERENCES `users` (`id`, `tenant_id`);
+
+--
 -- Constraints for table `course_modules`
 --
 ALTER TABLE `course_modules`
   ADD CONSTRAINT `course_modules_course_id_foreign` FOREIGN KEY (`course_id`) REFERENCES `courses` (`course_id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `course_resources`
+--
+ALTER TABLE `course_resources`
+  ADD CONSTRAINT `course_resources_course_section_id_tenant_id_foreign` FOREIGN KEY (`course_section_id`,`tenant_id`) REFERENCES `course_sections` (`id`, `tenant_id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `course_resources_uploaded_by_tenant_id_foreign` FOREIGN KEY (`uploaded_by`,`tenant_id`) REFERENCES `users` (`id`, `tenant_id`);
+
+--
+-- Constraints for table `grade_comment_banks`
+--
+ALTER TABLE `grade_comment_banks`
+  ADD CONSTRAINT `grade_comment_banks_created_by_tenant_id_foreign` FOREIGN KEY (`created_by`,`tenant_id`) REFERENCES `users` (`id`, `tenant_id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `lessons`
@@ -2272,6 +1846,69 @@ ALTER TABLE `students`
   ADD CONSTRAINT `students_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL;
 
 --
+-- Constraints for table `student_advising_requests`
+--
+ALTER TABLE `student_advising_requests`
+  ADD CONSTRAINT `student_advising_requests_advisor_teacher_id_foreign` FOREIGN KEY (`advisor_teacher_id`) REFERENCES `teachers` (`teacher_id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `student_advising_requests_student_id_tenant_id_foreign` FOREIGN KEY (`student_id`,`tenant_id`) REFERENCES `students` (`student_id`, `tenant_id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `student_attendance`
+--
+ALTER TABLE `student_attendance`
+  ADD CONSTRAINT `student_attendance_course_section_id_tenant_id_foreign` FOREIGN KEY (`course_section_id`,`tenant_id`) REFERENCES `course_sections` (`id`, `tenant_id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `student_attendance_student_id_tenant_id_foreign` FOREIGN KEY (`student_id`,`tenant_id`) REFERENCES `students` (`student_id`, `tenant_id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `student_document_requests`
+--
+ALTER TABLE `student_document_requests`
+  ADD CONSTRAINT `student_document_requests_student_id_tenant_id_foreign` FOREIGN KEY (`student_id`,`tenant_id`) REFERENCES `students` (`student_id`, `tenant_id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `student_financial_awards`
+--
+ALTER TABLE `student_financial_awards`
+  ADD CONSTRAINT `student_financial_awards_student_id_tenant_id_foreign` FOREIGN KEY (`student_id`,`tenant_id`) REFERENCES `students` (`student_id`, `tenant_id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `student_holds`
+--
+ALTER TABLE `student_holds`
+  ADD CONSTRAINT `student_holds_student_id_tenant_id_foreign` FOREIGN KEY (`student_id`,`tenant_id`) REFERENCES `students` (`student_id`, `tenant_id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `student_invoices`
+--
+ALTER TABLE `student_invoices`
+  ADD CONSTRAINT `student_invoices_student_id_tenant_id_foreign` FOREIGN KEY (`student_id`,`tenant_id`) REFERENCES `students` (`student_id`, `tenant_id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `student_messages`
+--
+ALTER TABLE `student_messages`
+  ADD CONSTRAINT `student_messages_created_by_tenant_id_foreign` FOREIGN KEY (`created_by`,`tenant_id`) REFERENCES `users` (`id`, `tenant_id`),
+  ADD CONSTRAINT `student_messages_student_id_tenant_id_foreign` FOREIGN KEY (`student_id`,`tenant_id`) REFERENCES `students` (`student_id`, `tenant_id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `student_payments`
+--
+ALTER TABLE `student_payments`
+  ADD CONSTRAINT `student_payments_invoice_id_tenant_id_foreign` FOREIGN KEY (`invoice_id`,`tenant_id`) REFERENCES `student_invoices` (`id`, `tenant_id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `student_payment_plans`
+--
+ALTER TABLE `student_payment_plans`
+  ADD CONSTRAINT `student_payment_plans_student_id_tenant_id_foreign` FOREIGN KEY (`student_id`,`tenant_id`) REFERENCES `students` (`student_id`, `tenant_id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `student_support_requests`
+--
+ALTER TABLE `student_support_requests`
+  ADD CONSTRAINT `student_support_requests_student_id_tenant_id_foreign` FOREIGN KEY (`student_id`,`tenant_id`) REFERENCES `students` (`student_id`, `tenant_id`) ON DELETE CASCADE;
+
+--
 -- Constraints for table `teachers`
 --
 ALTER TABLE `teachers`
@@ -2296,1507 +1933,6 @@ ALTER TABLE `team_members`
 --
 ALTER TABLE `users`
   ADD CONSTRAINT `users_current_team_id_foreign` FOREIGN KEY (`current_team_id`) REFERENCES `teams` (`id`) ON DELETE SET NULL;
---
--- Database: `partners_market`
---
-CREATE DATABASE IF NOT EXISTS `partners_market` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE `partners_market`;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `admin_activity`
---
-
-CREATE TABLE `admin_activity` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `admin_id` int(10) UNSIGNED DEFAULT NULL,
-  `activity_type` varchar(50) DEFAULT NULL,
-  `activity_details` text DEFAULT NULL,
-  `ip_address` varchar(45) DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `admin_activity`
---
-
-INSERT INTO `admin_activity` (`id`, `admin_id`, `activity_type`, `activity_details`, `ip_address`, `created_at`) VALUES
-(1, 2, 'login', NULL, '::1', '2026-03-08 02:59:38'),
-(2, 2, 'logout', NULL, '::1', '2026-03-08 02:59:43'),
-(3, 1, 'login', NULL, '::1', '2026-03-08 03:00:30'),
-(4, 1, 'login', NULL, '::1', '2026-03-08 03:39:00');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `admin_login_attempts`
---
-
-CREATE TABLE `admin_login_attempts` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `email` varchar(150) DEFAULT NULL,
-  `ip_address` varchar(45) DEFAULT NULL,
-  `attempt_time` timestamp NOT NULL DEFAULT current_timestamp(),
-  `successful` tinyint(1) DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `admin_login_attempts`
---
-
-INSERT INTO `admin_login_attempts` (`id`, `email`, `ip_address`, `attempt_time`, `successful`) VALUES
-(1, 'admin@partnersmarket.com', '::1', '2026-03-08 02:11:29', 0),
-(2, 'superadmin@partnersmarket.com', '::1', '2026-03-08 02:44:29', 0),
-(3, 'superadmin@partnersmarket.com', '::1', '2026-03-08 02:44:34', 0);
-
--- --------------------------------------------------------
-
---
--- Table structure for table `admin_roles`
---
-
-CREATE TABLE `admin_roles` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `admin_id` int(10) UNSIGNED DEFAULT NULL,
-  `role_id` int(10) UNSIGNED DEFAULT NULL,
-  `assigned_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `assigned_by` int(10) UNSIGNED DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `admin_roles`
---
-
-INSERT INTO `admin_roles` (`id`, `admin_id`, `role_id`, `assigned_at`, `assigned_by`) VALUES
-(1, 1, 1, '2026-03-08 02:39:52', NULL),
-(2, 1, 2, '2026-03-08 02:39:52', NULL),
-(3, 1, 3, '2026-03-08 02:39:52', NULL),
-(4, 1, 4, '2026-03-08 02:39:52', NULL),
-(5, 1, 5, '2026-03-08 02:39:52', NULL),
-(6, 1, 6, '2026-03-08 02:39:52', NULL),
-(7, 1, 7, '2026-03-08 02:39:52', NULL),
-(8, 1, 8, '2026-03-08 02:39:52', NULL),
-(9, 2, 3, '2026-03-08 02:39:52', NULL),
-(10, 3, 4, '2026-03-08 02:39:52', NULL),
-(11, 4, 5, '2026-03-08 02:39:52', NULL),
-(12, 5, 6, '2026-03-08 02:39:52', NULL),
-(13, 6, 7, '2026-03-08 02:39:52', NULL),
-(14, 7, 8, '2026-03-08 02:39:52', NULL),
-(15, 8, 5, '2026-03-08 02:39:52', NULL);
-
--- --------------------------------------------------------
-
---
--- Table structure for table `admin_users`
---
-
-CREATE TABLE `admin_users` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `username` varchar(50) NOT NULL,
-  `email` varchar(150) NOT NULL,
-  `password` varchar(255) DEFAULT NULL,
-  `name` varchar(100) NOT NULL,
-  `status` enum('active','inactive') DEFAULT 'active',
-  `last_login` timestamp NULL DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `remember_token` varchar(255) DEFAULT NULL,
-  `email_verified` tinyint(1) DEFAULT 0,
-  `email_verification_token` varchar(255) DEFAULT NULL,
-  `two_factor_secret` varchar(255) DEFAULT NULL,
-  `two_factor_enabled` tinyint(1) DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `admin_users`
---
-
-INSERT INTO `admin_users` (`id`, `username`, `email`, `password`, `name`, `status`, `last_login`, `created_at`, `updated_at`, `remember_token`, `email_verified`, `email_verification_token`, `two_factor_secret`, `two_factor_enabled`) VALUES
-(1, 'admin', 'admin@partnersmarket.com', '$2a$12$RZ4rBs/QpdmBwI8w3WqkounAzHjlGSt7voXR7BjgGee/s7cY3EoKC', 'Admin User', 'active', '2026-03-08 03:39:00', '2025-09-01 13:00:00', '2026-03-08 03:39:00', NULL, 1, NULL, NULL, 0),
-(2, 'superadmin', 'superadmin@partnersmarket.com', '$2a$12$3aA4jYADW/aNL.98VCHoz.ijIoc3HsowrPIb1UAlr9UsqMllTodEK', 'Super Admin', 'active', '2026-03-08 02:59:38', '2026-03-08 02:04:05', '2026-03-08 02:59:38', NULL, 1, NULL, NULL, 0),
-(3, 'partner1', 'partner1@partnersmarket.com', '$2a$12$RZ4rBs/QpdmBwI8w3WqkounAzHjlGSt7voXR7BjgGee/s7cY3EoKC', 'Partner One', 'active', '2026-03-08 02:04:05', '2026-03-08 02:04:05', '2026-03-08 02:04:05', NULL, 1, NULL, NULL, 0),
-(4, 'agent1', 'agent1@partnersmarket.com', '$2a$12$RZ4rBs/QpdmBwI8w3WqkounAzHjlGSt7voXR7BjgGee/s7cY3EoKC', 'Agent One', 'active', '2026-03-08 02:04:05', '2026-03-08 02:04:05', '2026-03-08 02:04:05', NULL, 1, NULL, NULL, 0),
-(5, 'customer1', 'customer1@partnersmarket.com', '$2a$12$RZ4rBs/QpdmBwI8w3WqkounAzHjlGSt7voXR7BjgGee/s7cY3EoKC', 'Customer One', 'active', '2026-03-08 02:04:05', '2026-03-08 02:04:05', '2026-03-08 02:04:05', NULL, 1, NULL, NULL, 0),
-(6, 'manager1', 'manager1@partnersmarket.com', '$2a$12$RZ4rBs/QpdmBwI8w3WqkounAzHjlGSt7voXR7BjgGee/s7cY3EoKC', 'Manager One', 'active', '2026-03-08 02:04:05', '2026-03-08 02:04:05', '2026-03-08 02:04:05', NULL, 1, NULL, NULL, 0),
-(7, 'editor1', 'editor1@partnersmarket.com', '$2a$12$RZ4rBs/QpdmBwI8w3WqkounAzHjlGSt7voXR7BjgGee/s7cY3EoKC', 'Editor One', 'active', '2026-03-08 02:04:05', '2026-03-08 02:04:05', '2026-03-08 02:04:05', NULL, 1, NULL, NULL, 0),
-(8, 'viewer1', 'viewer1@partnersmarket.com', '$2a$12$RZ4rBs/QpdmBwI8w3WqkounAzHjlGSt7voXR7BjgGee/s7cY3EoKC', 'Viewer One', 'active', '2026-03-08 02:04:05', '2026-03-08 02:04:05', '2026-03-08 02:04:05', NULL, 1, NULL, NULL, 0),
-(9, 'custom1', 'custom1@partnersmarket.com', '$2a$12$RZ4rBs/QpdmBwI8w3WqkounAzHjlGSt7voXR7BjgGee/s7cY3EoKC', 'Custom Role User', 'active', '2026-03-08 02:04:05', '2026-03-08 02:04:05', '2026-03-08 02:04:05', NULL, 1, NULL, NULL, 0);
-
--- --------------------------------------------------------
-
---
--- Table structure for table `agents`
---
-
-CREATE TABLE `agents` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `partner_id` int(10) UNSIGNED DEFAULT NULL,
-  `name` varchar(100) DEFAULT NULL,
-  `email` varchar(150) DEFAULT NULL,
-  `phone` varchar(30) DEFAULT NULL,
-  `whatsapp_number` varchar(30) DEFAULT NULL,
-  `messaging_tool` varchar(50) DEFAULT NULL,
-  `photo_path` varchar(255) DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `agents`
---
-
-INSERT INTO `agents` (`id`, `partner_id`, `name`, `email`, `phone`, `whatsapp_number`, `messaging_tool`, `photo_path`, `created_at`) VALUES
-(1, 1, 'Agent One', 'agent1@automaxdealers.com', '+1-555-123-4500', '+15551234500', 'Telegram', NULL, '2025-09-04 20:39:21'),
-(2, 2, 'Agent Two', 'agent.two@speedlinemotors.com', '+1-555-234-5678', '+15552345678', 'WhatsApp', NULL, '2025-09-04 20:39:21'),
-(3, 3, 'Agent Three', 'agent.three@luxuryridesinc.com', '+1-555-345-6789', '+15553456789', 'Telegram', NULL, '2025-09-04 20:39:21'),
-(4, 4, 'Agent Four', 'agent.four@powerdriveautos.com', '+1-555-456-7890', '+15554567890', 'WhatsApp', NULL, '2025-09-04 20:39:21'),
-(5, 5, 'Agent Five', 'agent.five@velocitywheels.com', '+1-555-567-8901', '+15555678901', 'Telegram', NULL, '2025-09-04 20:39:21'),
-(6, 6, 'Agent Six', 'agent.six@eliteinteriors.com', '+1-555-678-9012', '+15556789012', 'WhatsApp', NULL, '2025-09-05 03:24:44'),
-(7, 7, 'Agent Seven', 'agent.seven@decoluxefurniture.com', '+1-555-789-0123', '+15557890123', 'Telegram', NULL, '2025-09-05 03:24:44'),
-(8, 8, 'Agent Eight', 'agent.eight@stylehausapparel.com', '+1-555-890-1234', '+15558901234', 'WhatsApp', NULL, '2025-09-05 03:24:44'),
-(9, 9, 'Agent Nine', 'agent.nine@urbanvogue.com', '+1-555-901-2345', '+15559012345', 'Telegram', NULL, '2025-09-05 03:24:44'),
-(10, 10, 'Agent Ten', 'agent.ten@nextgenautos.com', '+1-555-012-3450', '+15550123450', 'WhatsApp', NULL, '2025-09-05 03:24:44'),
-(11, 1, 'Agent Eleven', 'agent11@automaxdealers.com', '+1-757-262-89891', '+1-757-262-8900', 'WhatsApp', NULL, '2025-09-12 22:22:55'),
-(13, 1, 'Agent Twelve', 'agent12@automaxdealers.com', '+1-777-676-2002', '+1-777-676-2002', 'Telegram', NULL, '2025-09-13 22:36:52'),
-(18, 1, 'Agent Thirteen', 'agent13@automaxdealers.com', '+ 1 575 808-3804', '+ 1 575 808-3804', 'Telegram', NULL, '2025-10-03 23:27:56'),
-(22, 1, 'Agent Sixteen', 'agent16@gmail.com', '+1 723-838-8338', '+1 723-838-8338', 'WhatsApp', NULL, '2025-10-11 19:30:10');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `agent_contacts`
---
-
-CREATE TABLE `agent_contacts` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `agent_id` int(10) UNSIGNED DEFAULT NULL,
-  `contact_type` varchar(50) DEFAULT NULL,
-  `contact_value` varchar(100) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `api_keys`
---
-
-CREATE TABLE `api_keys` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `user_id` int(10) UNSIGNED DEFAULT NULL,
-  `api_key` varchar(255) DEFAULT NULL,
-  `secret_key` varchar(255) DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `expires_at` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `categories`
---
-
-CREATE TABLE `categories` (
-  `id` int(11) NOT NULL,
-  `name` varchar(100) NOT NULL,
-  `description` text DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `categories`
---
-
-INSERT INTO `categories` (`id`, `name`, `description`) VALUES
-(1, 'Furniture', 'Home and office furniture.'),
-(2, 'Clothing', 'Apparel and fashion items'),
-(3, 'Cars', 'Vehicles and automobiles');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `commissions`
---
-
-CREATE TABLE `commissions` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `order_id` int(10) UNSIGNED DEFAULT NULL,
-  `partner_id` int(10) UNSIGNED DEFAULT NULL,
-  `agent_id` int(10) UNSIGNED DEFAULT NULL,
-  `commission_amount` decimal(10,2) DEFAULT NULL,
-  `commission_rate` decimal(5,2) DEFAULT NULL,
-  `status` enum('pending','paid','cancelled') DEFAULT 'pending',
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `paid_at` timestamp NULL DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `commission_logs`
---
-
-CREATE TABLE `commission_logs` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `commission_id` int(10) UNSIGNED DEFAULT NULL,
-  `previous_status` enum('pending','paid','cancelled') DEFAULT NULL,
-  `new_status` enum('pending','paid','cancelled') DEFAULT NULL,
-  `notes` text DEFAULT NULL,
-  `created_by` int(10) UNSIGNED DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `email_settings`
---
-
-CREATE TABLE `email_settings` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `smtp_server` varchar(255) DEFAULT NULL,
-  `smtp_port` int(11) DEFAULT NULL,
-  `smtp_user` varchar(255) DEFAULT NULL,
-  `smtp_password` varchar(255) DEFAULT NULL,
-  `use_ssl` tinyint(1) DEFAULT 1
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `email_templates`
---
-
-CREATE TABLE `email_templates` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `name` varchar(100) DEFAULT NULL,
-  `subject` varchar(255) DEFAULT NULL,
-  `body` text DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `integrations`
---
-
-CREATE TABLE `integrations` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `name` varchar(100) DEFAULT NULL,
-  `api_key` varchar(255) DEFAULT NULL,
-  `api_secret` varchar(255) DEFAULT NULL,
-  `status` varchar(50) DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `leads`
---
-
-CREATE TABLE `leads` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `partner_id` int(10) UNSIGNED DEFAULT NULL,
-  `product_id` int(10) UNSIGNED DEFAULT NULL,
-  `customer_name` varchar(150) DEFAULT NULL,
-  `customer_email` varchar(150) DEFAULT NULL,
-  `customer_phone` varchar(30) DEFAULT NULL,
-  `status` enum('New','Open','In Progress','Open deal','Unqualified','Attempted to contact','Connected','Bad timing') DEFAULT 'New',
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `last_interaction_at` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `messages`
---
-
-CREATE TABLE `messages` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `lead_id` int(10) UNSIGNED DEFAULT NULL,
-  `agent_id` int(10) UNSIGNED DEFAULT NULL,
-  `message_text` text DEFAULT NULL,
-  `sent_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `channel` enum('WhatsApp','Telegram','Email','SMS','Other') DEFAULT 'Other'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `notifications`
---
-
-CREATE TABLE `notifications` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `user_id` int(10) UNSIGNED DEFAULT NULL,
-  `message` text DEFAULT NULL,
-  `read` tinyint(1) DEFAULT 0,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `orders`
---
-
-CREATE TABLE `orders` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `lead_id` int(10) UNSIGNED DEFAULT NULL,
-  `product_id` int(10) UNSIGNED DEFAULT NULL,
-  `quantity` int(11) DEFAULT 1,
-  `order_reference` varchar(50) DEFAULT NULL,
-  `order_date` timestamp NOT NULL DEFAULT current_timestamp(),
-  `estimated_delivery` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00',
-  `status` enum('Pending','Processing','Shipped','Delivered','Cancelled') DEFAULT 'Pending',
-  `total_amount` decimal(12,2) DEFAULT NULL,
-  `commission` decimal(10,2) DEFAULT NULL,
-  `priority` enum('Low','Medium','High') DEFAULT 'Medium'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `order_logs`
---
-
-CREATE TABLE `order_logs` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `order_id` int(10) UNSIGNED DEFAULT NULL,
-  `log_time` timestamp NOT NULL DEFAULT current_timestamp(),
-  `log_message` text DEFAULT NULL,
-  `user_name` varchar(255) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `order_status_history`
---
-
-CREATE TABLE `order_status_history` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `order_id` int(10) UNSIGNED DEFAULT NULL,
-  `status` enum('Pending','Processing','Shipped','Delivered','Cancelled') DEFAULT NULL,
-  `changed_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `partners`
---
-
-CREATE TABLE `partners` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `name` varchar(150) NOT NULL,
-  `email` varchar(150) NOT NULL,
-  `phone` varchar(30) DEFAULT NULL,
-  `address` text DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `password` varchar(255) DEFAULT NULL,
-  `status` enum('active','inactive','pending') DEFAULT 'active',
-  `remember_token` varchar(255) DEFAULT NULL,
-  `last_login` timestamp NULL DEFAULT NULL,
-  `profile_photo` varchar(255) DEFAULT NULL,
-  `email_verified` tinyint(1) DEFAULT 0,
-  `email_verification_token` varchar(255) DEFAULT NULL,
-  `two_factor_secret` varchar(255) DEFAULT NULL,
-  `two_factor_enabled` tinyint(1) DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `partners`
---
-
-INSERT INTO `partners` (`id`, `name`, `email`, `phone`, `address`, `created_at`, `password`, `status`, `remember_token`, `last_login`, `profile_photo`, `email_verified`, `email_verification_token`, `two_factor_secret`, `two_factor_enabled`) VALUES
-(1, 'AutoMax Dealers', 'contact@automaxdealers.com', '+1-800-101-1001', '101 First Ave', '2025-08-31 13:35:44', '$2y$10$Jjd4LwUfEQtA.gxvv31gZuOwBSBykoGwOb/nISvkFyEMt6tv6zYPW', 'active', NULL, '2026-11-07 17:24:50', NULL, 0, NULL, NULL, 0),
-(2, 'SpeedLine Motors', 'support@speedlinemotors.com', '+1-800-101-0002', '200 Second St', '2025-08-31 13:35:44', '$2y$10$M3.JYPzFQATRKnUEDrCuLeODgvkHBqM5BQ.ZOujiGhNhss8coHpLK', 'active', NULL, '2026-11-07 15:12:05', NULL, 0, NULL, NULL, 0),
-(3, 'Luxury Rides Inc', 'info@luxuryridesinc.com', '+1-800-101-0003', '300 Third Blvd', '2025-08-31 13:35:44', '$2a$12$RZ4rBs/QpdmBwI8w3WqkounAzHjlGSt7voXR7BjgGee/s7cY3EoKC', 'active', NULL, '2026-03-08 14:17:45', NULL, 0, NULL, NULL, 0),
-(4, 'PowerDrive Autos', 'sales@powerdriveautos.com', '+1-800-101-0004', '400 Fourth Dr', '2025-08-31 13:35:44', '$2a$12$RZ4rBs/QpdmBwI8w3WqkounAzHjlGSt7voXR7BjgGee/s7cY3EoKC', 'active', NULL, NULL, NULL, 0, NULL, NULL, 0),
-(5, 'Velocity Wheels', 'contact@velocitywheels.com', '+1-800-101-0005', '500 Fifth Rd', '2025-08-31 13:35:44', '$2a$12$RZ4rBs/QpdmBwI8w3WqkounAzHjlGSt7voXR7BjgGee/s7cY3EoKC', 'active', NULL, NULL, NULL, 0, NULL, NULL, 0),
-(6, 'Elite Interiors', 'service@eliteinteriors.com', '+1-800-202-1001', '600 Sixth Ave', '2025-08-31 18:35:44', '$2a$12$RZ4rBs/QpdmBwI8w3WqkounAzHjlGSt7voXR7BjgGee/s7cY3EoKC', 'active', NULL, NULL, NULL, 0, NULL, NULL, 0),
-(7, 'DecoLuxe Furniture', 'sales@decoluxefurniture.com', '+1-800-202-1002', '700 Seventh St', '2025-08-31 18:35:44', '$2a$12$RZ4rBs/QpdmBwI8w3WqkounAzHjlGSt7voXR7BjgGee/s7cY3EoKC', 'active', NULL, NULL, NULL, 0, NULL, NULL, 0),
-(8, 'StyleHaus Apparel', 'contact@stylehausapparel.com', '+1-800-303-2001', '800 Eighth Blvd', '2025-08-31 18:35:44', '$2a$12$RZ4rBs/QpdmBwI8w3WqkounAzHjlGSt7voXR7BjgGee/s7cY3EoKC', 'active', NULL, NULL, NULL, 0, NULL, NULL, 0),
-(9, 'Urban Vogue', 'info@urbanvogue.com', '+1-800-303-2002', '900 Ninth Rd', '2025-08-31 18:35:44', '$2a$12$RZ4rBs/QpdmBwI8w3WqkounAzHjlGSt7voXR7BjgGee/s7cY3EoKC', 'active', NULL, '2025-09-14 01:19:33', NULL, 0, NULL, NULL, 0),
-(10, 'NextGen Clothing', 'sales@nextgenclothing.com', '+1-800-404-3001', '1000 Tenth Ln', '2025-09-09 14:05:00', '$2a$12$RZ4rBs/QpdmBwI8w3WqkounAzHjlGSt7voXR7BjgGee/s7cY3EoKC', 'active', NULL, NULL, NULL, 0, NULL, NULL, 0),
-(11, 'Elara & Co. Luxury Furniture', 'contact@elaraandco.com', '1 212 555-8743', '245 Madison Avenue, New York, NY 10016', '2025-09-11 19:06:49', '$2y$10$WUASfSrjwWN6TQatPvN1/..oUPGEOc92Og6JoahSVLpUU5eeWvNRC', 'active', NULL, '2025-09-11 19:10:25', NULL, 0, NULL, NULL, 0),
-(14, 'Johnson & Co', 'jco@johnsonco.com', '+1-757-900-3781', '27 Industry Ave, Texus', '2025-09-11 19:48:51', '$2y$10$i7m1XPzAj6oOAQwkWPU9DOyOfuRgHSqS2m8Z0DfqRLGmFkwOr9Psq', 'pending', NULL, '2025-09-11 19:58:10', NULL, 0, NULL, NULL, 0);
-
--- --------------------------------------------------------
-
---
--- Table structure for table `partner_activity`
---
-
-CREATE TABLE `partner_activity` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `partner_id` int(10) UNSIGNED NOT NULL,
-  `activity_type` enum('login','logout','create_lead','update_lead','create_order','update_order','update_profile','change_password') NOT NULL,
-  `activity_details` text DEFAULT NULL,
-  `ip_address` varchar(45) NOT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `partner_activity`
---
-
-INSERT INTO `partner_activity` (`id`, `partner_id`, `activity_type`, `activity_details`, `ip_address`, `created_at`) VALUES
-(1, 1, 'login', NULL, '::1', '2026-03-08 02:26:45'),
-(2, 1, 'login', NULL, '::1', '2026-03-08 03:03:43'),
-(3, 2, 'login', NULL, '::1', '2026-03-08 03:25:57'),
-(4, 1, 'login', NULL, '::1', '2026-03-08 12:42:51'),
-(5, 1, 'login', NULL, '::1', '2026-03-08 12:57:37'),
-(6, 1, 'login', NULL, '::1', '2026-03-08 13:15:12'),
-(7, 1, 'login', NULL, '::1', '2026-03-08 13:19:46'),
-(8, 1, 'login', NULL, '::1', '2026-03-08 14:09:08'),
-(9, 3, 'login', NULL, '::1', '2026-03-08 14:17:45'),
-(10, 1, 'login', NULL, '::1', '2026-11-07 13:16:53'),
-(11, 1, 'login', NULL, '::1', '2026-11-07 13:54:16'),
-(12, 1, 'login', NULL, '::1', '2026-11-07 14:00:34'),
-(13, 2, 'login', NULL, '::1', '2026-11-07 15:12:05'),
-(14, 1, 'login', NULL, '::1', '2026-11-07 15:20:18'),
-(15, 1, 'login', NULL, '::1', '2026-11-07 15:38:47'),
-(16, 1, 'login', NULL, '::1', '2026-11-07 15:49:16'),
-(17, 1, 'login', NULL, '::1', '2026-11-07 16:09:20'),
-(18, 1, 'login', NULL, '::1', '2026-11-07 16:13:05'),
-(19, 1, 'login', NULL, '::1', '2026-11-07 17:24:50');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `partner_categories`
---
-
-CREATE TABLE `partner_categories` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `name` varchar(100) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `partner_preferences`
---
-
-CREATE TABLE `partner_preferences` (
-  `partner_id` int(10) UNSIGNED NOT NULL,
-  `notification_email` tinyint(1) DEFAULT 1,
-  `notification_sms` tinyint(1) DEFAULT 0,
-  `language` varchar(10) DEFAULT 'en',
-  `timezone` varchar(50) DEFAULT 'UTC',
-  `date_format` varchar(20) DEFAULT 'Y-m-d',
-  `theme` varchar(20) DEFAULT 'light'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `partner_preferences`
---
-
-INSERT INTO `partner_preferences` (`partner_id`, `notification_email`, `notification_sms`, `language`, `timezone`, `date_format`, `theme`) VALUES
-(1, 1, 1, 'en', 'UTC', 'Y-m-d', 'light'),
-(2, 1, 0, 'en', 'UTC', 'Y-m-d', 'light'),
-(3, 1, 0, 'en', 'UTC', 'Y-m-d', 'light'),
-(4, 1, 0, 'en', 'UTC', 'Y-m-d', 'light'),
-(5, 1, 0, 'en', 'UTC', 'Y-m-d', 'light'),
-(6, 1, 0, 'en', 'UTC', 'Y-m-d', 'light'),
-(7, 1, 0, 'en', 'UTC', 'Y-m-d', 'light'),
-(8, 1, 0, 'en', 'UTC', 'Y-m-d', 'light'),
-(9, 1, 0, 'en', 'UTC', 'Y-m-d', 'light'),
-(10, 1, 0, 'en', 'UTC', 'Y-m-d', 'light'),
-(11, 1, 0, 'en', 'UTC', 'Y-m-d', 'light'),
-(14, 1, 0, 'en', 'UTC', 'Y-m-d', 'light');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `partner_subcategories`
---
-
-CREATE TABLE `partner_subcategories` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `category_id` int(10) UNSIGNED DEFAULT NULL,
-  `name` varchar(100) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `password_resets`
---
-
-CREATE TABLE `password_resets` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `email` varchar(150) DEFAULT NULL,
-  `token` varchar(255) DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `products`
---
-
-CREATE TABLE `products` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `partner_id` int(10) UNSIGNED DEFAULT NULL,
-  `category_id` int(10) UNSIGNED DEFAULT NULL,
-  `agent_id` int(10) UNSIGNED DEFAULT NULL,
-  `name` varchar(200) DEFAULT NULL,
-  `description` text DEFAULT NULL,
-  `price` decimal(10,2) DEFAULT NULL,
-  `image_path` varchar(255) DEFAULT NULL,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `stock` int(11) DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `products`
---
-
-INSERT INTO `products` (`id`, `partner_id`, `category_id`, `agent_id`, `name`, `description`, `price`, `image_path`, `created_at`, `stock`) VALUES
-(1, 1, 1, 1, 'Arm Chair', 'A comfortable armchair perfect for your living room or study. Features ergonomic design and premium upholstery for maximum comfort.', 120.00, 'assets/img/categories/furnitures/arm-chair.png', '2025-09-05 12:09:37', 0),
-(2, 2, 1, 2, 'Couch', 'A spacious and comfortable couch, ideal for family gatherings. Made with high-quality materials and designed to last for years.', 300.00, 'assets/img/categories/furnitures/couch.png', '2025-09-05 12:09:37', 0),
-(3, 3, 1, 3, 'Cushion Chair', 'A soft cushioned chair that provides excellent comfort. Perfect for long sitting sessions with its supportive back and seat cushions.', 130.00, 'assets/img/categories/furnitures/cusion-chair.png', '2025-09-05 12:09:37', 0),
-(4, 4, 1, 4, 'Double Stool', 'A practical double stool, perfect for kitchens or bars. Features sturdy construction and a comfortable seating surface.', 80.00, 'assets/img/categories/furnitures/double-stool.jpg', '2025-09-05 12:09:37', 0),
-(5, 5, 1, 5, 'Living Room Set', 'A complete living room set that includes sofa, chairs, and tables. Designed to create a cohesive and stylish look in your living space.', 750.00, 'assets/img/categories/furnitures/living-room-set.jpg', '2025-09-05 12:09:37', 0),
-(6, 1, 1, 1, 'Luxury Bed', 'An elegant luxury bed designed for a comfortable night\'s sleep. Features premium materials and exquisite craftsmanship.', 1200.00, 'assets/img/categories/furnitures/luxury-bed.jpg', '2025-09-05 12:09:37', 0),
-(7, 2, 1, 2, 'Luxury Dining Table', 'A sophisticated dining table perfect for dinner parties. Crafted from high-quality wood with a beautiful finish that enhances any dining room.', 2000.00, 'assets/img/categories/furnitures/luxury-dining-exquisite-boulle-marquetry-work.jpg', '2025-09-05 12:09:37', 0),
-(8, 3, 1, 3, 'Luxury Living Room Belvedere', 'A premium living room set with elegant design and comfort. Combines style with functionality for the ultimate living experience.', 1800.00, 'assets/img/categories/furnitures/luxury-living-room-belvedere.jpg', '2025-09-05 12:09:37', 0),
-(9, 4, 1, 4, 'Modern Drawer Chest', 'A contemporary drawer chest with ample storage space. Features a sleek design that complements modern bedroom decor.', 400.00, 'assets/img/categories/furnitures/modern-drawer-bedroom-chest.jpg', '2025-09-05 12:09:37', 0),
-(10, 5, 1, 5, 'Small Table', 'A compact table suitable for small spaces or as a side table. Versatile design that fits in various room settings.', 150.00, 'assets/img/categories/furnitures/small-table.jpg', '2025-09-05 12:09:37', 0),
-(11, 1, 1, 1, 'Sofa Model 1', 'Comfortable sofa with modern design and durable upholstery. Perfect for relaxing after a long day.', 350.00, 'assets/img/categories/furnitures/sofa1.jpg', '2025-09-05 12:09:37', 0),
-(12, 2, 1, 2, 'Sofa Model 2', 'Stylish sofa featuring plush cushions and sturdy construction. Adds elegance to any living room.', 360.00, 'assets/img/categories/furnitures/sofa2.jpg', '2025-09-05 12:09:37', 0),
-(13, 3, 1, 3, 'Sofa Model 3', 'Contemporary sofa with clean lines and comfortable seating. Ideal for modern home decor.', 370.00, 'assets/img/categories/furnitures/sofa3.jpg', '2025-09-05 12:09:37', 0),
-(14, 4, 1, 4, 'Stool', 'A simple yet functional stool for various uses. Lightweight and durable with a timeless design.', 75.00, 'assets/img/categories/furnitures/stool.jpg', '2025-09-05 12:09:37', 0),
-(15, 5, 1, 5, 'Tall Chair', 'A high chair suitable for bars or high countertops. Features a footrest for added comfort and stability.', 95.00, 'assets/img/categories/furnitures/tall-chair.png', '2025-09-05 12:09:37', 0),
-(16, 1, 2, 1, 'Black Bag', 'A stylish black bag suitable for both casual and formal occasions. Features multiple compartments for organization.', 250.00, 'assets/img/categories/clothing/black-bag.jpg', '2025-09-05 12:12:40', 0),
-(17, 2, 2, 2, 'Black Dress (Front)', 'An elegant black dress with a flattering front design. Perfect for special events and formal occasions.', 120.00, 'assets/img/categories/clothing/black-dress-front.jpg', '2025-09-05 12:12:40', 0),
-(18, 3, 2, 3, 'Black Dress', 'A classic black dress perfect for any formal event. Made from high-quality fabric with a comfortable fit.', 115.00, 'assets/img/categories/clothing/black-dress.jpg', '2025-09-05 12:12:40', 0),
-(19, 4, 2, 4, 'Blue Shirt', 'A versatile blue shirt suitable for both casual and business wear. Made from breathable fabric for all-day comfort.', 40.00, 'assets/img/categories/clothing/blue-shirt.jpg', '2025-09-05 12:12:40', 0),
-(20, 5, 2, 5, 'Brown Shoe', 'Durable brown shoes that combine style and comfort. Features quality craftsmanship and a timeless design.', 70.00, 'assets/img/categories/clothing/brown-shoe.jpg', '2025-09-05 12:12:40', 0),
-(21, 1, 2, 1, 'Female Green Coat', 'A warm and stylish green coat for women. Perfect for cold weather while maintaining a fashionable look.', 90.00, 'assets/img/categories/clothing/female-green-coat.jpg', '2025-09-05 12:12:40', 0),
-(22, 2, 2, 2, 'Female Green Hoodie', 'A comfortable green hoodie for casual wear. Made from soft material with a relaxed fit.', 85.00, 'assets/img/categories/clothing/female-green-woodie.jpg', '2025-09-05 12:12:40', 0),
-(23, 3, 2, 3, 'Female Red Hoodie', 'A cozy red hoodie perfect for cooler days. Features a front pocket and adjustable hood.', 88.00, 'assets/img/categories/clothing/female-red-hoodie.jpg', '2025-09-05 12:12:40', 0),
-(24, 4, 2, 4, 'Gray Sweat Pant', 'Comfortable gray sweatpants for lounging or exercise. Made from soft, breathable fabric.', 45.00, 'assets/img/categories/clothing/gray-swaet-pant.jpg', '2025-09-05 12:12:40', 0),
-(25, 5, 2, 5, 'Gray T-shirt', 'A basic gray t-shirt made from quality materials. Versatile piece that pairs well with any outfit.', 35.00, 'assets/img/categories/clothing/gray-tshirt.jpg', '2025-09-05 12:12:40', 0),
-(26, 1, 2, 1, 'Green Shirt', 'A vibrant green shirt that adds color to your wardrobe. Suitable for both casual and semi-formal occasions.', 42.00, 'assets/img/categories/clothing/green-shirt.jpg', '2025-09-05 12:12:40', 0),
-(27, 2, 2, 2, 'Men Green Shirt', 'A stylish green shirt designed for men. Features a modern cut and comfortable fit.', 44.00, 'assets/img/categories/clothing/men-greean-shirt.jpg', '2025-09-05 12:12:40', 0),
-(28, 3, 2, 3, 'Pajama Set', 'A comfortable pajama set for a good night\'s sleep. Made from soft, breathable fabric.', 60.00, 'assets/img/categories/clothing/pajama.jpg', '2025-09-05 12:12:40', 0),
-(29, 4, 2, 4, 'Purple Sweat Pant', 'Trendy purple sweatpants for a casual look. Features an elastic waistband and comfortable fit.', 48.00, 'assets/img/categories/clothing/purple-sweat-pant.jpg', '2025-09-05 12:12:40', 0),
-(30, 5, 2, 5, 'Smart Watch', 'A feature-rich smartwatch that complements any outfit. Tracks fitness, receives notifications, and more.', 150.00, 'assets/img/categories/clothing/smart-watch.jpg', '2025-09-05 12:12:40', 0),
-(31, 1, 3, 1, '1951 Alfa Romeo 6C 2500', 'A classic 1951 Alfa Romeo 6C 2500, representing the pinnacle of Italian automotive design and engineering from the post-war era. Features elegant coachwork and a powerful inline-six engine.', 250000.00, 'assets/img/categories/cars/1951-alfa-romeo-6c-2500.jpeg', '2025-09-05 12:27:52', 0),
-(32, 2, 3, 2, '2025 Lexus LC500', 'A luxury sports coupe with cutting-edge technology and performance. Combines Japanese precision with breathtaking design.', 98000.00, 'assets/img/categories/cars/2025-lexus-lc500.jpg', '2025-09-05 12:27:52', 0),
-(33, 3, 3, 3, 'Audi R8', 'A high-performance sports car with exceptional handling and speed. Features Audi\'s Quattro all-wheel-drive system and a powerful V10 engine.', 140000.00, 'assets/img/categories/cars/audi-r8-car.jpg', '2025-09-05 12:27:52', 0),
-(34, 4, 3, 4, 'Mercedes-Benz', 'A luxury vehicle known for comfort, safety, and elegant design. Combines German engineering with sophisticated styling.', 110000.00, 'assets/img/categories/cars/benz.jpg', '2025-09-05 12:27:52', 0),
-(35, 5, 3, 5, 'BMW i8', 'A futuristic plug-in hybrid sports car with innovative design. Features scissor doors and advanced carbon fiber construction.', 135000.00, 'assets/img/categories/cars/bmw-i8.jpg', '2025-09-05 12:27:52', 0),
-(36, 1, 3, 1, 'Concours of Elegance 2024 Model', 'A limited edition luxury car showcasing exquisite craftsmanship. Represents the finest in automotive design and engineering.', 300000.00, 'assets/img/categories/cars/concours-of-elegance-2024.jpg', '2025-09-05 12:27:52', 0),
-(37, 2, 3, 2, 'Dodge Challenger R/T', 'A powerful muscle car with classic American styling. Features a Hemi V8 engine and retro-inspired design.', 65000.00, 'assets/img/categories/cars/dodge-challenger-rt.jpg', '2025-09-05 12:27:52', 0),
-(38, 3, 3, 3, 'Ferrari V12', 'An exotic supercar with a powerful V12 engine and stunning design. Represents the pinnacle of Italian performance and luxury.', 280000.00, 'assets/img/categories/cars/ferrari_v12.jpg', '2025-09-05 12:27:52', 0),
-(39, 4, 3, 4, 'McLaren P1', 'A hybrid hypercar that combines extreme performance with cutting-edge technology. Features active aerodynamics and carbon fiber construction.', 1200000.00, 'assets/img/categories/cars/mclaren-p1.jpg', '2025-09-05 12:27:52', 0),
-(40, 5, 3, 5, 'Rimac Nevera R', 'An all-electric hypercar with mind-blowing acceleration and performance. Represents the future of automotive engineering.', 2200000.00, 'assets/img/categories/cars/rimac-nevera-r.jpg', '2025-09-05 12:27:52', 0),
-(41, 1, 3, 1, 'Rolls-Royce Ghost', 'The epitome of luxury and refinement in automotive engineering. Offers unparalleled comfort and craftsmanship.', 350000.00, 'assets/img/categories/cars/rolls-royce-ghostbb.jpg', '2025-09-05 12:27:52', 0),
-(42, 6, 1, 6, 'Arm Chair', 'A comfortable armchair perfect for your living room or study. Features ergonomic design and premium upholstery for maximum comfort.', 120.00, 'assets/img/categories/furnitures/arm-chair.png', '2025-09-05 13:21:42', 0),
-(43, 6, 1, 6, 'Couch', 'A spacious and comfortable couch, ideal for family gatherings. Made with high-quality materials and designed to last for years.', 300.00, 'assets/img/categories/furnitures/couch.png', '2025-09-05 13:21:42', 0),
-(44, 6, 1, 6, 'Cushion Chair', 'A soft cushioned chair that provides excellent comfort. Perfect for long sitting sessions with its supportive back and seat cushions.', 130.00, 'assets/img/categories/furnitures/cusion-chair.png', '2025-09-05 13:21:42', 0),
-(45, 6, 1, 6, 'Double Stool', 'A practical double stool, perfect for kitchens or bars. Features sturdy construction and a comfortable seating surface.', 80.00, 'assets/img/categories/furnitures/double-stool.jpg', '2025-09-05 13:21:42', 0),
-(46, 6, 1, 6, 'Living Room Set', 'A complete living room set that includes sofa, chairs, and tables. Designed to create a cohesive and stylish look in your living space.', 750.00, 'assets/img/categories/furnitures/living-room-set.jpg', '2025-09-05 13:21:42', 0),
-(47, 7, 1, 7, 'Luxury Bed', 'An elegant luxury bed designed for a comfortable night\'s sleep. Features premium materials and exquisite craftsmanship.', 1200.00, 'assets/img/categories/furnitures/luxury-bed.jpg', '2025-09-05 13:21:42', 0),
-(48, 7, 1, 7, 'Luxury Dining Table', 'A sophisticated dining table perfect for dinner parties. Crafted from high-quality wood with a beautiful finish that enhances any dining room.', 2000.00, 'assets/img/categories/furnitures/luxury-dining-exquisite-boulle-marquetry-work.jpg', '2025-09-05 13:21:42', 0),
-(49, 7, 1, 7, 'Luxury Living Room Belvedere', 'A premium living room set with elegant design and comfort. Combines style with functionality for the ultimate living experience.', 1800.00, 'assets/img/categories/furnitures/luxury-living-room-belvedere.jpg', '2025-09-05 13:21:42', 0),
-(50, 7, 1, 7, 'Modern Drawer Chest', 'A contemporary drawer chest with ample storage space. Features a sleek design that complements modern bedroom decor.', 400.00, 'assets/img/categories/furnitures/modern-drawer-bedroom-chest.jpg', '2025-09-05 13:21:42', 0),
-(51, 7, 1, 7, 'Small Table', 'A compact table suitable for small spaces or as a side table. Versatile design that fits in various room settings.', 150.00, 'assets/img/categories/furnitures/small-table.jpg', '2025-09-05 13:21:42', 0),
-(52, 8, 2, 8, 'Black Bag', 'A stylish black bag suitable for both casual and formal occasions. Features multiple compartments for organization.', 50.00, 'assets/img/categories/clothing/black-bag.jpg', '2025-09-05 13:21:42', 0),
-(53, 8, 2, 8, 'Black Dress (Front)', 'An elegant black dress with a flattering front design. Perfect for special events and formal occasions.', 120.00, 'assets/img/categories/clothing/black-dress-front.jpg', '2025-09-05 13:21:42', 0),
-(54, 8, 2, 8, 'Black Dress', 'A classic black dress perfect for any formal event. Made from high-quality fabric with a comfortable fit.', 115.00, 'assets/img/categories/clothing/black-dress.jpg', '2025-09-05 13:21:42', 0),
-(55, 8, 2, 8, 'Blue Shirt', 'A versatile blue shirt suitable for both casual and business wear. Made from breathable fabric for all-day comfort.', 40.00, 'assets/img/categories/clothing/blue-shirt.jpg', '2025-09-05 13:21:42', 0),
-(56, 8, 2, 8, 'Brown Shoe', 'Durable brown shoes that combine style and comfort. Features quality craftsmanship and a timeless design.', 70.00, 'assets/img/categories/clothing/brown-shoe.jpg', '2025-09-05 13:21:42', 0),
-(57, 9, 2, 9, 'Female Green Coat', 'A warm and stylish green coat for women. Perfect for cold weather while maintaining a fashionable look.', 90.00, 'assets/img/categories/clothing/female-green-coat.jpg', '2025-09-05 13:21:42', 0),
-(58, 9, 2, 9, 'Female Green Hoodie', 'A comfortable green hoodie for casual wear. Made from soft material with a relaxed fit.', 85.00, 'assets/img/categories/clothing/female-green-woodie.jpg', '2025-09-05 13:21:42', 0),
-(59, 9, 2, 9, 'Female Red Hoodie', 'A cozy red hoodie perfect for cooler days. Features a front pocket and adjustable hood.', 88.00, 'assets/img/categories/clothing/female-red-hoodie.jpg', '2025-09-05 13:21:42', 0),
-(60, 9, 2, 9, 'Gray Sweat Pant', 'Comfortable gray sweatpants for lounging or exercise. Made from soft, breathable fabric.', 45.00, 'assets/img/categories/clothing/gray-swaet-pant.jpg', '2025-09-05 13:21:42', 0),
-(61, 9, 2, 9, 'Gray T-shirt', 'A basic gray t-shirt made from quality materials. Versatile piece that pairs well with any outfit.', 35.00, 'assets/img/categories/clothing/gray-tshirt.jpg', '2025-09-05 13:21:42', 0),
-(62, 1, 2, NULL, 'Black & Cream Slim Fit Suit', 'Black and cream slim fit suit made with elegance', 780.00, 'assets/img/categories/clothing/68c4ab0827bbc.jpg', '2025-09-13 04:21:44', 0);
-
--- --------------------------------------------------------
-
---
--- Table structure for table `roles`
---
-
-CREATE TABLE `roles` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `name` varchar(50) NOT NULL,
-  `description` text DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `roles`
---
-
-INSERT INTO `roles` (`id`, `name`, `description`) VALUES
-(1, 'admin', 'Administrator with full access'),
-(2, 'super admin', 'Full access to all features'),
-(3, 'partner', 'Partner role with specific access'),
-(4, 'agent', 'Lead handler/communication agent'),
-(5, 'customer', 'End customer with limited access'),
-(6, 'manager', 'Can manage users and view reports'),
-(7, 'editor', 'Can edit content but has limited access to settings'),
-(8, 'viewer', 'Read-only access to view content and reports');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `user_roles`
---
-
-CREATE TABLE `user_roles` (
-  `id` int(10) UNSIGNED NOT NULL,
-  `user_type` enum('partners','agents') NOT NULL,
-  `user_id` int(10) UNSIGNED NOT NULL,
-  `role_id` int(10) UNSIGNED NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `user_roles`
---
-
-INSERT INTO `user_roles` (`id`, `user_type`, `user_id`, `role_id`) VALUES
-(1, 'partners', 1, 1),
-(2, 'partners', 2, 2),
-(3, 'partners', 3, 3),
-(4, 'partners', 1, 1),
-(5, 'partners', 1, 2),
-(6, 'partners', 1, 3),
-(7, 'partners', 1, 4),
-(8, 'partners', 1, 5),
-(9, 'partners', 1, 6),
-(10, 'partners', 1, 7),
-(11, 'partners', 1, 8);
-
---
--- Indexes for dumped tables
---
-
---
--- Indexes for table `admin_activity`
---
-ALTER TABLE `admin_activity`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `admin_login_attempts`
---
-ALTER TABLE `admin_login_attempts`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `admin_roles`
---
-ALTER TABLE `admin_roles`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `admin_users`
---
-ALTER TABLE `admin_users`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `username` (`username`),
-  ADD UNIQUE KEY `email` (`email`);
-
---
--- Indexes for table `agents`
---
-ALTER TABLE `agents`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `agent_contacts`
---
-ALTER TABLE `agent_contacts`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `api_keys`
---
-ALTER TABLE `api_keys`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `api_key` (`api_key`);
-
---
--- Indexes for table `categories`
---
-ALTER TABLE `categories`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `commissions`
---
-ALTER TABLE `commissions`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `commission_logs`
---
-ALTER TABLE `commission_logs`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `email_settings`
---
-ALTER TABLE `email_settings`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `email_templates`
---
-ALTER TABLE `email_templates`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `integrations`
---
-ALTER TABLE `integrations`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `leads`
---
-ALTER TABLE `leads`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `messages`
---
-ALTER TABLE `messages`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `notifications`
---
-ALTER TABLE `notifications`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `orders`
---
-ALTER TABLE `orders`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `order_logs`
---
-ALTER TABLE `order_logs`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `order_status_history`
---
-ALTER TABLE `order_status_history`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `partners`
---
-ALTER TABLE `partners`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `partner_activity`
---
-ALTER TABLE `partner_activity`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `partner_categories`
---
-ALTER TABLE `partner_categories`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `partner_preferences`
---
-ALTER TABLE `partner_preferences`
-  ADD PRIMARY KEY (`partner_id`);
-
---
--- Indexes for table `partner_subcategories`
---
-ALTER TABLE `partner_subcategories`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `password_resets`
---
-ALTER TABLE `password_resets`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `products`
---
-ALTER TABLE `products`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `roles`
---
-ALTER TABLE `roles`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `user_roles`
---
-ALTER TABLE `user_roles`
-  ADD PRIMARY KEY (`id`);
-
---
--- AUTO_INCREMENT for dumped tables
---
-
---
--- AUTO_INCREMENT for table `admin_activity`
---
-ALTER TABLE `admin_activity`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
-
---
--- AUTO_INCREMENT for table `admin_login_attempts`
---
-ALTER TABLE `admin_login_attempts`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- AUTO_INCREMENT for table `admin_roles`
---
-ALTER TABLE `admin_roles`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
-
---
--- AUTO_INCREMENT for table `admin_users`
---
-ALTER TABLE `admin_users`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
-
---
--- AUTO_INCREMENT for table `agents`
---
-ALTER TABLE `agents`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
-
---
--- AUTO_INCREMENT for table `agent_contacts`
---
-ALTER TABLE `agent_contacts`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `api_keys`
---
-ALTER TABLE `api_keys`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `categories`
---
-ALTER TABLE `categories`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
-
---
--- AUTO_INCREMENT for table `commissions`
---
-ALTER TABLE `commissions`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `commission_logs`
---
-ALTER TABLE `commission_logs`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `email_settings`
---
-ALTER TABLE `email_settings`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `email_templates`
---
-ALTER TABLE `email_templates`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `integrations`
---
-ALTER TABLE `integrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `leads`
---
-ALTER TABLE `leads`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `messages`
---
-ALTER TABLE `messages`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `notifications`
---
-ALTER TABLE `notifications`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `orders`
---
-ALTER TABLE `orders`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `order_logs`
---
-ALTER TABLE `order_logs`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `order_status_history`
---
-ALTER TABLE `order_status_history`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `partners`
---
-ALTER TABLE `partners`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
-
---
--- AUTO_INCREMENT for table `partner_activity`
---
-ALTER TABLE `partner_activity`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
-
---
--- AUTO_INCREMENT for table `partner_categories`
---
-ALTER TABLE `partner_categories`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `partner_subcategories`
---
-ALTER TABLE `partner_subcategories`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `password_resets`
---
-ALTER TABLE `password_resets`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `products`
---
-ALTER TABLE `products`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=63;
-
---
--- AUTO_INCREMENT for table `roles`
---
-ALTER TABLE `roles`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
-
---
--- AUTO_INCREMENT for table `user_roles`
---
-ALTER TABLE `user_roles`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
---
--- Database: `partners_market_ja`
---
-CREATE DATABASE IF NOT EXISTS `partners_market_ja` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE `partners_market_ja`;
---
--- Database: `phpmyadmin`
---
-CREATE DATABASE IF NOT EXISTS `phpmyadmin` DEFAULT CHARACTER SET utf8 COLLATE utf8_bin;
-USE `phpmyadmin`;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pma__bookmark`
---
-
-CREATE TABLE `pma__bookmark` (
-  `id` int(11) NOT NULL,
-  `dbase` varchar(255) NOT NULL DEFAULT '',
-  `user` varchar(255) NOT NULL DEFAULT '',
-  `label` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '',
-  `query` text NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin COMMENT='Bookmarks';
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pma__central_columns`
---
-
-CREATE TABLE `pma__central_columns` (
-  `db_name` varchar(64) NOT NULL,
-  `col_name` varchar(64) NOT NULL,
-  `col_type` varchar(64) NOT NULL,
-  `col_length` text DEFAULT NULL,
-  `col_collation` varchar(64) NOT NULL,
-  `col_isNull` tinyint(1) NOT NULL,
-  `col_extra` varchar(255) DEFAULT '',
-  `col_default` text DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin COMMENT='Central list of columns';
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pma__column_info`
---
-
-CREATE TABLE `pma__column_info` (
-  `id` int(5) UNSIGNED NOT NULL,
-  `db_name` varchar(64) NOT NULL DEFAULT '',
-  `table_name` varchar(64) NOT NULL DEFAULT '',
-  `column_name` varchar(64) NOT NULL DEFAULT '',
-  `comment` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '',
-  `mimetype` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '',
-  `transformation` varchar(255) NOT NULL DEFAULT '',
-  `transformation_options` varchar(255) NOT NULL DEFAULT '',
-  `input_transformation` varchar(255) NOT NULL DEFAULT '',
-  `input_transformation_options` varchar(255) NOT NULL DEFAULT ''
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin COMMENT='Column information for phpMyAdmin';
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pma__designer_settings`
---
-
-CREATE TABLE `pma__designer_settings` (
-  `username` varchar(64) NOT NULL,
-  `settings_data` text NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin COMMENT='Settings related to Designer';
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pma__export_templates`
---
-
-CREATE TABLE `pma__export_templates` (
-  `id` int(5) UNSIGNED NOT NULL,
-  `username` varchar(64) NOT NULL,
-  `export_type` varchar(10) NOT NULL,
-  `template_name` varchar(64) NOT NULL,
-  `template_data` text NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin COMMENT='Saved export templates';
-
---
--- Dumping data for table `pma__export_templates`
---
-
-INSERT INTO `pma__export_templates` (`id`, `username`, `export_type`, `template_name`, `template_data`) VALUES
-(2, 'root', 'database', 'elestats', '{\"quick_or_custom\":\"quick\",\"what\":\"sql\",\"structure_or_data_forced\":\"0\",\"table_select[]\":[\"activity_log\",\"buildings\",\"cache\",\"cache_locks\",\"customer_buildings\",\"documents\",\"events\",\"failed_jobs\",\"faults\",\"feedback\",\"images\",\"installations\",\"inventory\",\"invoices\",\"invoice_items\",\"jobs\",\"job_batches\",\"locations\",\"machine_numbers\",\"migrations\",\"model_has_roles\",\"notifications\",\"pending_parts\",\"permissions\",\"quotes\",\"quote_items\",\"roles\",\"role_has_permissions\",\"service_numbers\",\"service_orders\",\"sessions\",\"suppliers\",\"tools\",\"users\"],\"table_structure[]\":[\"activity_log\",\"buildings\",\"cache\",\"cache_locks\",\"customer_buildings\",\"documents\",\"events\",\"failed_jobs\",\"faults\",\"feedback\",\"images\",\"installations\",\"inventory\",\"invoices\",\"invoice_items\",\"jobs\",\"job_batches\",\"locations\",\"machine_numbers\",\"migrations\",\"model_has_roles\",\"notifications\",\"pending_parts\",\"permissions\",\"quotes\",\"quote_items\",\"roles\",\"role_has_permissions\",\"service_numbers\",\"service_orders\",\"sessions\",\"suppliers\",\"tools\",\"users\"],\"table_data[]\":[\"activity_log\",\"buildings\",\"cache\",\"cache_locks\",\"customer_buildings\",\"documents\",\"events\",\"failed_jobs\",\"faults\",\"feedback\",\"images\",\"installations\",\"inventory\",\"invoices\",\"invoice_items\",\"jobs\",\"job_batches\",\"locations\",\"machine_numbers\",\"migrations\",\"model_has_roles\",\"notifications\",\"pending_parts\",\"permissions\",\"quotes\",\"quote_items\",\"roles\",\"role_has_permissions\",\"service_numbers\",\"service_orders\",\"sessions\",\"suppliers\",\"tools\",\"users\"],\"aliases_new\":\"\",\"output_format\":\"sendit\",\"filename_template\":\"@DATABASE@\",\"remember_template\":\"on\",\"charset\":\"utf-8\",\"compression\":\"none\",\"maxsize\":\"\",\"codegen_structure_or_data\":\"data\",\"codegen_format\":\"0\",\"csv_separator\":\",\",\"csv_enclosed\":\"\\\"\",\"csv_escaped\":\"\\\"\",\"csv_terminated\":\"AUTO\",\"csv_null\":\"NULL\",\"csv_columns\":\"something\",\"csv_structure_or_data\":\"data\",\"excel_null\":\"NULL\",\"excel_columns\":\"something\",\"excel_edition\":\"win\",\"excel_structure_or_data\":\"data\",\"json_structure_or_data\":\"data\",\"json_unicode\":\"something\",\"latex_caption\":\"something\",\"latex_structure_or_data\":\"structure_and_data\",\"latex_structure_caption\":\"Structure of table @TABLE@\",\"latex_structure_continued_caption\":\"Structure of table @TABLE@ (continued)\",\"latex_structure_label\":\"tab:@TABLE@-structure\",\"latex_relation\":\"something\",\"latex_comments\":\"something\",\"latex_mime\":\"something\",\"latex_columns\":\"something\",\"latex_data_caption\":\"Content of table @TABLE@\",\"latex_data_continued_caption\":\"Content of table @TABLE@ (continued)\",\"latex_data_label\":\"tab:@TABLE@-data\",\"latex_null\":\"\\\\textit{NULL}\",\"mediawiki_structure_or_data\":\"structure_and_data\",\"mediawiki_caption\":\"something\",\"mediawiki_headers\":\"something\",\"htmlword_structure_or_data\":\"structure_and_data\",\"htmlword_null\":\"NULL\",\"ods_null\":\"NULL\",\"ods_structure_or_data\":\"data\",\"odt_structure_or_data\":\"structure_and_data\",\"odt_relation\":\"something\",\"odt_comments\":\"something\",\"odt_mime\":\"something\",\"odt_columns\":\"something\",\"odt_null\":\"NULL\",\"pdf_report_title\":\"\",\"pdf_structure_or_data\":\"structure_and_data\",\"phparray_structure_or_data\":\"data\",\"sql_include_comments\":\"something\",\"sql_header_comment\":\"\",\"sql_use_transaction\":\"something\",\"sql_compatibility\":\"NONE\",\"sql_structure_or_data\":\"structure_and_data\",\"sql_create_table\":\"something\",\"sql_auto_increment\":\"something\",\"sql_create_view\":\"something\",\"sql_procedure_function\":\"something\",\"sql_create_trigger\":\"something\",\"sql_backquotes\":\"something\",\"sql_type\":\"INSERT\",\"sql_insert_syntax\":\"both\",\"sql_max_query_size\":\"50000\",\"sql_hex_for_binary\":\"something\",\"sql_utc_time\":\"something\",\"texytext_structure_or_data\":\"structure_and_data\",\"texytext_null\":\"NULL\",\"xml_structure_or_data\":\"data\",\"xml_export_events\":\"something\",\"xml_export_functions\":\"something\",\"xml_export_procedures\":\"something\",\"xml_export_tables\":\"something\",\"xml_export_triggers\":\"something\",\"xml_export_views\":\"something\",\"xml_export_contents\":\"something\",\"yaml_structure_or_data\":\"data\",\"\":null,\"lock_tables\":null,\"as_separate_files\":null,\"csv_removeCRLF\":null,\"excel_removeCRLF\":null,\"json_pretty_print\":null,\"htmlword_columns\":null,\"ods_columns\":null,\"sql_dates\":null,\"sql_relation\":null,\"sql_mime\":null,\"sql_disable_fk\":null,\"sql_views_as_tables\":null,\"sql_metadata\":null,\"sql_create_database\":null,\"sql_drop_table\":null,\"sql_if_not_exists\":null,\"sql_simple_view_export\":null,\"sql_view_current_user\":null,\"sql_or_replace_view\":null,\"sql_truncate\":null,\"sql_delayed\":null,\"sql_ignore\":null,\"texytext_columns\":null}'),
-(3, 'root', 'database', 'partners_market', '{\"quick_or_custom\":\"quick\",\"what\":\"sql\",\"structure_or_data_forced\":\"0\",\"table_select[]\":[\"admin_activity\",\"admin_login_attempts\",\"admin_roles\",\"admin_users\",\"agents\",\"agent_contacts\",\"categories\",\"commissions\",\"commission_logs\",\"leads\",\"login_attempts\",\"messages\",\"orders\",\"order_logs\",\"order_status_history\",\"partners\",\"partner_activity\",\"partner_categories\",\"partner_preferences\",\"password_resets\",\"products\",\"roles\",\"settings\",\"system_settings\",\"user_roles\"],\"table_structure[]\":[\"admin_activity\",\"admin_login_attempts\",\"admin_roles\",\"admin_users\",\"agents\",\"agent_contacts\",\"categories\",\"commissions\",\"commission_logs\",\"leads\",\"login_attempts\",\"messages\",\"orders\",\"order_logs\",\"order_status_history\",\"partners\",\"partner_activity\",\"partner_categories\",\"partner_preferences\",\"password_resets\",\"products\",\"roles\",\"settings\",\"system_settings\",\"user_roles\"],\"table_data[]\":[\"admin_activity\",\"admin_login_attempts\",\"admin_roles\",\"admin_users\",\"agents\",\"agent_contacts\",\"categories\",\"commissions\",\"commission_logs\",\"leads\",\"login_attempts\",\"messages\",\"orders\",\"order_logs\",\"order_status_history\",\"partners\",\"partner_activity\",\"partner_categories\",\"partner_preferences\",\"password_resets\",\"products\",\"roles\",\"settings\",\"system_settings\",\"user_roles\"],\"aliases_new\":\"\",\"output_format\":\"sendit\",\"filename_template\":\"@DATABASE@\",\"remember_template\":\"on\",\"charset\":\"utf-8\",\"compression\":\"none\",\"maxsize\":\"\",\"codegen_structure_or_data\":\"data\",\"codegen_format\":\"0\",\"csv_separator\":\",\",\"csv_enclosed\":\"\\\"\",\"csv_escaped\":\"\\\"\",\"csv_terminated\":\"AUTO\",\"csv_null\":\"NULL\",\"csv_columns\":\"something\",\"csv_structure_or_data\":\"data\",\"excel_null\":\"NULL\",\"excel_columns\":\"something\",\"excel_edition\":\"win\",\"excel_structure_or_data\":\"data\",\"json_structure_or_data\":\"data\",\"json_unicode\":\"something\",\"latex_caption\":\"something\",\"latex_structure_or_data\":\"structure_and_data\",\"latex_structure_caption\":\"Structure of table @TABLE@\",\"latex_structure_continued_caption\":\"Structure of table @TABLE@ (continued)\",\"latex_structure_label\":\"tab:@TABLE@-structure\",\"latex_relation\":\"something\",\"latex_comments\":\"something\",\"latex_mime\":\"something\",\"latex_columns\":\"something\",\"latex_data_caption\":\"Content of table @TABLE@\",\"latex_data_continued_caption\":\"Content of table @TABLE@ (continued)\",\"latex_data_label\":\"tab:@TABLE@-data\",\"latex_null\":\"\\\\textit{NULL}\",\"mediawiki_structure_or_data\":\"structure_and_data\",\"mediawiki_caption\":\"something\",\"mediawiki_headers\":\"something\",\"htmlword_structure_or_data\":\"structure_and_data\",\"htmlword_null\":\"NULL\",\"ods_null\":\"NULL\",\"ods_structure_or_data\":\"data\",\"odt_structure_or_data\":\"structure_and_data\",\"odt_relation\":\"something\",\"odt_comments\":\"something\",\"odt_mime\":\"something\",\"odt_columns\":\"something\",\"odt_null\":\"NULL\",\"pdf_report_title\":\"\",\"pdf_structure_or_data\":\"structure_and_data\",\"phparray_structure_or_data\":\"data\",\"sql_include_comments\":\"something\",\"sql_header_comment\":\"\",\"sql_use_transaction\":\"something\",\"sql_compatibility\":\"NONE\",\"sql_structure_or_data\":\"structure_and_data\",\"sql_create_table\":\"something\",\"sql_auto_increment\":\"something\",\"sql_create_view\":\"something\",\"sql_procedure_function\":\"something\",\"sql_create_trigger\":\"something\",\"sql_backquotes\":\"something\",\"sql_type\":\"INSERT\",\"sql_insert_syntax\":\"both\",\"sql_max_query_size\":\"50000\",\"sql_hex_for_binary\":\"something\",\"sql_utc_time\":\"something\",\"texytext_structure_or_data\":\"structure_and_data\",\"texytext_null\":\"NULL\",\"xml_structure_or_data\":\"data\",\"xml_export_events\":\"something\",\"xml_export_functions\":\"something\",\"xml_export_procedures\":\"something\",\"xml_export_tables\":\"something\",\"xml_export_triggers\":\"something\",\"xml_export_views\":\"something\",\"xml_export_contents\":\"something\",\"yaml_structure_or_data\":\"data\",\"\":null,\"lock_tables\":null,\"as_separate_files\":null,\"csv_removeCRLF\":null,\"excel_removeCRLF\":null,\"json_pretty_print\":null,\"htmlword_columns\":null,\"ods_columns\":null,\"sql_dates\":null,\"sql_relation\":null,\"sql_mime\":null,\"sql_disable_fk\":null,\"sql_views_as_tables\":null,\"sql_metadata\":null,\"sql_create_database\":null,\"sql_drop_table\":null,\"sql_if_not_exists\":null,\"sql_simple_view_export\":null,\"sql_view_current_user\":null,\"sql_or_replace_view\":null,\"sql_truncate\":null,\"sql_delayed\":null,\"sql_ignore\":null,\"texytext_columns\":null}'),
-(4, 'root', 'server', 'mindful_university', '{\"quick_or_custom\":\"quick\",\"what\":\"sql\",\"db_select[]\":[\"elestats\",\"mindful_university\",\"partners_market\",\"partners_market_ja\",\"phpmyadmin\",\"test\"],\"aliases_new\":\"\",\"output_format\":\"sendit\",\"filename_template\":\"@SERVER@\",\"remember_template\":\"on\",\"charset\":\"utf-8\",\"compression\":\"none\",\"maxsize\":\"\",\"codegen_structure_or_data\":\"data\",\"codegen_format\":\"0\",\"csv_separator\":\",\",\"csv_enclosed\":\"\\\"\",\"csv_escaped\":\"\\\"\",\"csv_terminated\":\"AUTO\",\"csv_null\":\"NULL\",\"csv_columns\":\"something\",\"csv_structure_or_data\":\"data\",\"excel_null\":\"NULL\",\"excel_columns\":\"something\",\"excel_edition\":\"win\",\"excel_structure_or_data\":\"data\",\"json_structure_or_data\":\"data\",\"json_unicode\":\"something\",\"latex_caption\":\"something\",\"latex_structure_or_data\":\"structure_and_data\",\"latex_structure_caption\":\"Structure of table @TABLE@\",\"latex_structure_continued_caption\":\"Structure of table @TABLE@ (continued)\",\"latex_structure_label\":\"tab:@TABLE@-structure\",\"latex_relation\":\"something\",\"latex_comments\":\"something\",\"latex_mime\":\"something\",\"latex_columns\":\"something\",\"latex_data_caption\":\"Content of table @TABLE@\",\"latex_data_continued_caption\":\"Content of table @TABLE@ (continued)\",\"latex_data_label\":\"tab:@TABLE@-data\",\"latex_null\":\"\\\\textit{NULL}\",\"mediawiki_structure_or_data\":\"data\",\"mediawiki_caption\":\"something\",\"mediawiki_headers\":\"something\",\"htmlword_structure_or_data\":\"structure_and_data\",\"htmlword_null\":\"NULL\",\"ods_null\":\"NULL\",\"ods_structure_or_data\":\"data\",\"odt_structure_or_data\":\"structure_and_data\",\"odt_relation\":\"something\",\"odt_comments\":\"something\",\"odt_mime\":\"something\",\"odt_columns\":\"something\",\"odt_null\":\"NULL\",\"pdf_report_title\":\"\",\"pdf_structure_or_data\":\"data\",\"phparray_structure_or_data\":\"data\",\"sql_include_comments\":\"something\",\"sql_header_comment\":\"\",\"sql_use_transaction\":\"something\",\"sql_compatibility\":\"NONE\",\"sql_structure_or_data\":\"structure_and_data\",\"sql_create_table\":\"something\",\"sql_auto_increment\":\"something\",\"sql_create_view\":\"something\",\"sql_create_trigger\":\"something\",\"sql_backquotes\":\"something\",\"sql_type\":\"INSERT\",\"sql_insert_syntax\":\"both\",\"sql_max_query_size\":\"50000\",\"sql_hex_for_binary\":\"something\",\"sql_utc_time\":\"something\",\"texytext_structure_or_data\":\"structure_and_data\",\"texytext_null\":\"NULL\",\"yaml_structure_or_data\":\"data\",\"\":null,\"as_separate_files\":null,\"csv_removeCRLF\":null,\"excel_removeCRLF\":null,\"json_pretty_print\":null,\"htmlword_columns\":null,\"ods_columns\":null,\"sql_dates\":null,\"sql_relation\":null,\"sql_mime\":null,\"sql_disable_fk\":null,\"sql_views_as_tables\":null,\"sql_metadata\":null,\"sql_drop_database\":null,\"sql_drop_table\":null,\"sql_if_not_exists\":null,\"sql_simple_view_export\":null,\"sql_view_current_user\":null,\"sql_or_replace_view\":null,\"sql_procedure_function\":null,\"sql_truncate\":null,\"sql_delayed\":null,\"sql_ignore\":null,\"texytext_columns\":null}');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pma__favorite`
---
-
-CREATE TABLE `pma__favorite` (
-  `username` varchar(64) NOT NULL,
-  `tables` text NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin COMMENT='Favorite tables';
-
---
--- Dumping data for table `pma__favorite`
---
-
-INSERT INTO `pma__favorite` (`username`, `tables`) VALUES
-('root', '[]');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pma__history`
---
-
-CREATE TABLE `pma__history` (
-  `id` bigint(20) UNSIGNED NOT NULL,
-  `username` varchar(64) NOT NULL DEFAULT '',
-  `db` varchar(64) NOT NULL DEFAULT '',
-  `table` varchar(64) NOT NULL DEFAULT '',
-  `timevalue` timestamp NOT NULL DEFAULT current_timestamp(),
-  `sqlquery` text NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin COMMENT='SQL history for phpMyAdmin';
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pma__navigationhiding`
---
-
-CREATE TABLE `pma__navigationhiding` (
-  `username` varchar(64) NOT NULL,
-  `item_name` varchar(64) NOT NULL,
-  `item_type` varchar(64) NOT NULL,
-  `db_name` varchar(64) NOT NULL,
-  `table_name` varchar(64) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin COMMENT='Hidden items of navigation tree';
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pma__pdf_pages`
---
-
-CREATE TABLE `pma__pdf_pages` (
-  `db_name` varchar(64) NOT NULL DEFAULT '',
-  `page_nr` int(10) UNSIGNED NOT NULL,
-  `page_descr` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT ''
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin COMMENT='PDF relation pages for phpMyAdmin';
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pma__recent`
---
-
-CREATE TABLE `pma__recent` (
-  `username` varchar(64) NOT NULL,
-  `tables` text NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin COMMENT='Recently accessed tables';
-
---
--- Dumping data for table `pma__recent`
---
-
-INSERT INTO `pma__recent` (`username`, `tables`) VALUES
-('root', '[{\"db\":\"mastery_university\",\"table\":\"users\"},{\"db\":\"partners_market\",\"table\":\"partners\"},{\"db\":\"elestats\",\"table\":\"users\"},{\"db\":\"elestats\",\"table\":\"role_has_permissions\"},{\"db\":\"elestats\",\"table\":\"model_has_permissions\"},{\"db\":\"elestats\",\"table\":\"roles\"},{\"db\":\"partners_market\",\"table\":\"admin_users\"},{\"db\":\"partners_market\",\"table\":\"products\"},{\"db\":\"partners_market\",\"table\":\"admin_roles\"},{\"db\":\"partners_market\",\"table\":\"agents\"}]');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pma__relation`
---
-
-CREATE TABLE `pma__relation` (
-  `master_db` varchar(64) NOT NULL DEFAULT '',
-  `master_table` varchar(64) NOT NULL DEFAULT '',
-  `master_field` varchar(64) NOT NULL DEFAULT '',
-  `foreign_db` varchar(64) NOT NULL DEFAULT '',
-  `foreign_table` varchar(64) NOT NULL DEFAULT '',
-  `foreign_field` varchar(64) NOT NULL DEFAULT ''
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin COMMENT='Relation table';
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pma__savedsearches`
---
-
-CREATE TABLE `pma__savedsearches` (
-  `id` int(5) UNSIGNED NOT NULL,
-  `username` varchar(64) NOT NULL DEFAULT '',
-  `db_name` varchar(64) NOT NULL DEFAULT '',
-  `search_name` varchar(64) NOT NULL DEFAULT '',
-  `search_data` text NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin COMMENT='Saved searches';
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pma__table_coords`
---
-
-CREATE TABLE `pma__table_coords` (
-  `db_name` varchar(64) NOT NULL DEFAULT '',
-  `table_name` varchar(64) NOT NULL DEFAULT '',
-  `pdf_page_number` int(11) NOT NULL DEFAULT 0,
-  `x` float UNSIGNED NOT NULL DEFAULT 0,
-  `y` float UNSIGNED NOT NULL DEFAULT 0
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin COMMENT='Table coordinates for phpMyAdmin PDF output';
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pma__table_info`
---
-
-CREATE TABLE `pma__table_info` (
-  `db_name` varchar(64) NOT NULL DEFAULT '',
-  `table_name` varchar(64) NOT NULL DEFAULT '',
-  `display_field` varchar(64) NOT NULL DEFAULT ''
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin COMMENT='Table information for phpMyAdmin';
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pma__table_uiprefs`
---
-
-CREATE TABLE `pma__table_uiprefs` (
-  `username` varchar(64) NOT NULL,
-  `db_name` varchar(64) NOT NULL,
-  `table_name` varchar(64) NOT NULL,
-  `prefs` text NOT NULL,
-  `last_update` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin COMMENT='Tables'' UI preferences';
-
---
--- Dumping data for table `pma__table_uiprefs`
---
-
-INSERT INTO `pma__table_uiprefs` (`username`, `db_name`, `table_name`, `prefs`, `last_update`) VALUES
-('root', 'partners_market', 'admin_users', '{\"CREATE_TIME\":\"2025-09-20 09:38:14\",\"sorted_col\":\"`id` ASC\"}', '2026-03-08 02:20:42');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pma__tracking`
---
-
-CREATE TABLE `pma__tracking` (
-  `db_name` varchar(64) NOT NULL,
-  `table_name` varchar(64) NOT NULL,
-  `version` int(10) UNSIGNED NOT NULL,
-  `date_created` datetime NOT NULL,
-  `date_updated` datetime NOT NULL,
-  `schema_snapshot` text NOT NULL,
-  `schema_sql` text DEFAULT NULL,
-  `data_sql` longtext DEFAULT NULL,
-  `tracking` set('UPDATE','REPLACE','INSERT','DELETE','TRUNCATE','CREATE DATABASE','ALTER DATABASE','DROP DATABASE','CREATE TABLE','ALTER TABLE','RENAME TABLE','DROP TABLE','CREATE INDEX','DROP INDEX','CREATE VIEW','ALTER VIEW','DROP VIEW') DEFAULT NULL,
-  `tracking_active` int(1) UNSIGNED NOT NULL DEFAULT 1
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin COMMENT='Database changes tracking for phpMyAdmin';
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pma__userconfig`
---
-
-CREATE TABLE `pma__userconfig` (
-  `username` varchar(64) NOT NULL,
-  `timevalue` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `config_data` text NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin COMMENT='User preferences storage for phpMyAdmin';
-
---
--- Dumping data for table `pma__userconfig`
---
-
-INSERT INTO `pma__userconfig` (`username`, `timevalue`, `config_data`) VALUES
-('root', '2026-11-18 22:19:33', '{\"lang\":\"en_GB\",\"Console\\/Mode\":\"collapse\",\"NavigationWidth\":0}');
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pma__usergroups`
---
-
-CREATE TABLE `pma__usergroups` (
-  `usergroup` varchar(64) NOT NULL,
-  `tab` varchar(64) NOT NULL,
-  `allowed` enum('Y','N') NOT NULL DEFAULT 'N'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin COMMENT='User groups with configured menu items';
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pma__users`
---
-
-CREATE TABLE `pma__users` (
-  `username` varchar(64) NOT NULL,
-  `usergroup` varchar(64) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin COMMENT='Users and their assignments to user groups';
-
---
--- Indexes for dumped tables
---
-
---
--- Indexes for table `pma__bookmark`
---
-ALTER TABLE `pma__bookmark`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `pma__central_columns`
---
-ALTER TABLE `pma__central_columns`
-  ADD PRIMARY KEY (`db_name`,`col_name`);
-
---
--- Indexes for table `pma__column_info`
---
-ALTER TABLE `pma__column_info`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `db_name` (`db_name`,`table_name`,`column_name`);
-
---
--- Indexes for table `pma__designer_settings`
---
-ALTER TABLE `pma__designer_settings`
-  ADD PRIMARY KEY (`username`);
-
---
--- Indexes for table `pma__export_templates`
---
-ALTER TABLE `pma__export_templates`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `u_user_type_template` (`username`,`export_type`,`template_name`);
-
---
--- Indexes for table `pma__favorite`
---
-ALTER TABLE `pma__favorite`
-  ADD PRIMARY KEY (`username`);
-
---
--- Indexes for table `pma__history`
---
-ALTER TABLE `pma__history`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `username` (`username`,`db`,`table`,`timevalue`);
-
---
--- Indexes for table `pma__navigationhiding`
---
-ALTER TABLE `pma__navigationhiding`
-  ADD PRIMARY KEY (`username`,`item_name`,`item_type`,`db_name`,`table_name`);
-
---
--- Indexes for table `pma__pdf_pages`
---
-ALTER TABLE `pma__pdf_pages`
-  ADD PRIMARY KEY (`page_nr`),
-  ADD KEY `db_name` (`db_name`);
-
---
--- Indexes for table `pma__recent`
---
-ALTER TABLE `pma__recent`
-  ADD PRIMARY KEY (`username`);
-
---
--- Indexes for table `pma__relation`
---
-ALTER TABLE `pma__relation`
-  ADD PRIMARY KEY (`master_db`,`master_table`,`master_field`),
-  ADD KEY `foreign_field` (`foreign_db`,`foreign_table`);
-
---
--- Indexes for table `pma__savedsearches`
---
-ALTER TABLE `pma__savedsearches`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `u_savedsearches_username_dbname` (`username`,`db_name`,`search_name`);
-
---
--- Indexes for table `pma__table_coords`
---
-ALTER TABLE `pma__table_coords`
-  ADD PRIMARY KEY (`db_name`,`table_name`,`pdf_page_number`);
-
---
--- Indexes for table `pma__table_info`
---
-ALTER TABLE `pma__table_info`
-  ADD PRIMARY KEY (`db_name`,`table_name`);
-
---
--- Indexes for table `pma__table_uiprefs`
---
-ALTER TABLE `pma__table_uiprefs`
-  ADD PRIMARY KEY (`username`,`db_name`,`table_name`);
-
---
--- Indexes for table `pma__tracking`
---
-ALTER TABLE `pma__tracking`
-  ADD PRIMARY KEY (`db_name`,`table_name`,`version`);
-
---
--- Indexes for table `pma__userconfig`
---
-ALTER TABLE `pma__userconfig`
-  ADD PRIMARY KEY (`username`);
-
---
--- Indexes for table `pma__usergroups`
---
-ALTER TABLE `pma__usergroups`
-  ADD PRIMARY KEY (`usergroup`,`tab`,`allowed`);
-
---
--- Indexes for table `pma__users`
---
-ALTER TABLE `pma__users`
-  ADD PRIMARY KEY (`username`,`usergroup`);
-
---
--- AUTO_INCREMENT for dumped tables
---
-
---
--- AUTO_INCREMENT for table `pma__bookmark`
---
-ALTER TABLE `pma__bookmark`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `pma__column_info`
---
-ALTER TABLE `pma__column_info`
-  MODIFY `id` int(5) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `pma__export_templates`
---
-ALTER TABLE `pma__export_templates`
-  MODIFY `id` int(5) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
-
---
--- AUTO_INCREMENT for table `pma__history`
---
-ALTER TABLE `pma__history`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `pma__pdf_pages`
---
-ALTER TABLE `pma__pdf_pages`
-  MODIFY `page_nr` int(10) UNSIGNED NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `pma__savedsearches`
---
-ALTER TABLE `pma__savedsearches`
-  MODIFY `id` int(5) UNSIGNED NOT NULL AUTO_INCREMENT;
---
--- Database: `test`
---
-CREATE DATABASE IF NOT EXISTS `test` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE `test`;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

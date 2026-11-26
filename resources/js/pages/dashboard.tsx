@@ -131,12 +131,12 @@ export default function Dashboard({
             />
 
             <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-7 p-4 sm:p-6 lg:p-8">
-                <section className="relative isolate overflow-hidden rounded-3xl bg-[#102c3b] px-6 py-8 text-white shadow-xl sm:px-9 sm:py-10">
-                    <div className="absolute -top-24 -right-20 -z-10 size-80 rounded-full bg-teal-300/10 blur-3xl" />
-                    <div className="absolute -bottom-36 left-1/3 -z-10 size-80 rounded-full bg-amber-300/10 blur-3xl" />
+                <section className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-r from-ink via-ink-raised to-crimson-soft px-6 py-8 text-white shadow-xl sm:px-9 sm:py-10">
+                    <div className="absolute -top-24 -right-20 -z-10 size-80 rounded-full bg-gold/10 blur-3xl" />
+                    <div className="absolute -bottom-36 left-1/3 -z-10 size-80 rounded-full bg-gold/10 blur-3xl" />
                     <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
                         <div className="max-w-2xl">
-                            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-teal-100">
+                            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-gold">
                                 <Building2 className="size-3.5" />
                                 {schoolName}
                                 <span className="text-white/40">/</span>
@@ -145,34 +145,34 @@ export default function Dashboard({
                             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
                                 Your Mindful University journey starts here.
                             </h1>
-                            <p className="mt-3 max-w-xl text-sm leading-6 text-slate-200 sm:text-base">
+                            <p className="mt-3 max-w-xl text-sm leading-6 text-white/80 sm:text-base">
                                 A clear view of your learning, school activity, and the next step you can take.
                             </p>
                         </div>
                         {quickActions.length > 0 && (
                             <Link
                                 href={quickActions[0].href}
-                                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#e6bd70] px-5 text-sm font-semibold text-[#1f2b2c] shadow-lg transition hover:bg-[#f0ce8b]"
+                                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-gold px-5 text-sm font-semibold text-ink shadow-lg transition hover:bg-gold-soft"
                             >
                                 {quickActions[0].label}
                                 <ArrowRight className="size-4" />
                             </Link>
                         )}
                     </div>
-                    <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/10 pt-5 text-xs text-slate-300">
+                    <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-white/10 pt-5 text-xs text-white/70">
                         <span className="inline-flex items-center gap-2">
-                            <CheckCircle2 className="size-4 text-teal-300" />
+                            <CheckCircle2 className="size-4 text-gold" />
                             Your school workspace
                         </span>
                         <span className="inline-flex items-center gap-2">
-                            <ShieldCheck className="size-4 text-amber-200" />
+                            <ShieldCheck className="size-4 text-gold-soft" />
                             Access tailored to your role
                         </span>
                     </div>
                 </section>
 
                 {studentProfileRequired && (
-                    <section className="flex flex-col gap-3 rounded-2xl border border-amber-500/25 bg-amber-500/5 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                    <section className="flex flex-col gap-3 rounded-2xl border border-gold/25 bg-gold/5 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                         <div>
                             <h2 className="text-sm font-semibold">Connect your student profile</h2>
                             <p className="mt-1 text-sm text-muted-foreground">
@@ -238,8 +238,8 @@ export default function Dashboard({
                                                 </div>
                                                 <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${
                                                     classItem.status === 'enrolled'
-                                                        ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                                                        : 'bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                                                        ? 'bg-gold/15 text-gold'
+                                                        : 'bg-crimson/15 text-crimson'
                                                 }`}>
                                                     {classItem.status === 'waitlisted' ? 'Waitlisted' : 'Enrolled'}
                                                 </span>
@@ -335,7 +335,7 @@ export default function Dashboard({
                             </>
                         ) : (
                             <div className="p-6 sm:p-8">
-                                <div className="flex size-11 items-center justify-center rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300">
+                                <div className="flex size-11 items-center justify-center rounded-xl bg-gold/15 text-gold">
                                     <Sparkles className="size-5" />
                                 </div>
                                 <h2 className="mt-4 text-lg font-semibold">A workspace built around your role</h2>
@@ -386,12 +386,12 @@ export default function Dashboard({
                             )}
                         </section>
 
-                        <section className="overflow-hidden rounded-2xl border bg-gradient-to-br from-amber-50 to-white p-5 shadow-sm dark:from-amber-950/30 dark:to-card sm:p-6">
+                        <section className="overflow-hidden rounded-2xl border bg-gradient-to-br from-gold/10 to-card p-5 shadow-sm sm:p-6">
                             <div className="flex items-start justify-between">
-                                <span className="flex size-10 items-center justify-center rounded-xl bg-amber-500/15 text-amber-800 dark:text-amber-200">
+                                <span className="flex size-10 items-center justify-center rounded-xl bg-gold/15 text-gold">
                                     <MapPin className="size-5" />
                                 </span>
-                                <span className="rounded-full border border-amber-900/10 px-2.5 py-1 text-[10px] font-semibold tracking-widest text-amber-900/70 uppercase dark:text-amber-100/70">
+                                <span className="rounded-full border border-gold/20 px-2.5 py-1 text-[10px] font-semibold tracking-widest text-gold/80 uppercase">
                                     Mindful University
                                 </span>
                             </div>

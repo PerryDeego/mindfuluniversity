@@ -24,10 +24,7 @@ class DashboardController extends Controller
         $permissions = $user->tenantRole?->permissions->pluck('permission')->all() ?? [];
         $hasPermission = fn (TenantPermission $permission): bool => in_array($permission->value, $permissions, true);
         $tenantId = $user->tenant_id;
-        $student = Student::query()
-            ->where('tenant_id', $tenantId)
-            ->where('user_id', $user->id)
-            ->first();
+        $student = $user->studentProfile();
         $teacher = Teacher::query()
             ->where('tenant_id', $tenantId)
             ->where('user_id', $user->id)

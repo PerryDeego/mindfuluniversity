@@ -44,9 +44,9 @@ interface Section {
     exam_dates: string[] | null;
     enrolled_count: number;
     waitlist_count: number;
-    course: { course_name: string };
-    teacher: { first_name: string; last_name: string };
-    academic_term: { name: string };
+    course: { course_name: string } | null;
+    teacher: { first_name: string; last_name: string } | null;
+    academic_term: { name: string } | null;
 }
 
 interface Props {
@@ -89,6 +89,9 @@ const showSuccess = (title: string) => {
         timer: 2500,
     });
 };
+
+const sectionCourseName = (section: Section): string =>
+    section.course?.course_name ?? `Course #${section.course_id}`;
 
 const confirmDelete = async (title: string, text: string) => {
     const result = await Swal.fire({
@@ -252,7 +255,7 @@ export default function AcademicSections({
     };
 
     const removeSection = async (section: Section) => {
-        if (!(await confirmDelete(`Delete ${section.course.course_name}?`, 'Sections with enrolled or waitlisted students cannot be deleted.'))) return;
+        if (!(await confirmDelete(`Delete ${sectionCourseName(section)}?`, 'Sections with enrolled or waitlisted students cannot be deleted.'))) return;
         router.delete(`/course-sections/${section.id}`, {
             preserveScroll: true,
             onSuccess: () => showSuccess('Course section deleted'),
@@ -345,7 +348,7 @@ export default function AcademicSections({
                             <form id="section-form" onSubmit={submitSection} className="space-y-4 p-5">
                                 {editingSection && (
                                     <p className="rounded-md bg-primary/10 px-3 py-2 text-sm text-primary">
-                                        Editing {editingSection.course.course_name}
+                                        Editing {sectionCourseName(editingSection)}
                                     </p>
                                 )}
                                 <div className="grid gap-4 sm:grid-cols-2">
@@ -523,10 +526,10 @@ export default function AcademicSections({
                                     {sections.map((section) => (
                                         <tr key={section.id} className="hover:bg-muted/30">
                                             <td className="px-5 py-3">
-                                                <p className="font-medium">{section.course.course_name}{section.section_name ? ` · ${section.section_name}` : ''}</p>
-                                                <p className="text-xs text-muted-foreground">{section.academic_term.name}</p>
+                                                <p className="font-medium">{sectionCourseName(section)}{section.section_name ? ` · ${section.section_name}` : ''}</p>
+                                                <p className="text-xs text-muted-foreground">{section.academic_term?.name ?? 'Term unavailable'}</p>
                                             </td>
-                                            <td className="px-5 py-3">{section.teacher.first_name} {section.teacher.last_name}</td>
+                                            <td className="px-5 py-3">{section.teacher ? `${section.teacher.first_name} ${section.teacher.last_name}` : 'Unassigned'}</td>
                                             <td className="px-5 py-3">
                                                 <p className="capitalize">{section.delivery_mode.replace('_', ' ')}</p>
                                                 {section.schedule_days?.length ? (
@@ -540,10 +543,10 @@ export default function AcademicSections({
                                             {canManageSections && (
                                                 <td className="px-5 py-3 text-right">
                                                     <div className="inline-flex items-center gap-1">
-                                                        <button type="button" onClick={() => openEditSection(section)} aria-label={`Edit ${section.course.course_name}`} className="rounded-md p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground">
+                                                        <button type="button" onClick={() => openEditSection(section)} aria-label={`Edit ${sectionCourseName(section)}`} className="rounded-md p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground">
                                                             <Pencil className="size-4" />
                                                         </button>
-                                                        <button type="button" onClick={() => void removeSection(section)} disabled={section.enrolled_count > 0 || section.waitlist_count > 0} title={section.enrolled_count || section.waitlist_count ? 'Sections with enrolled or waitlisted students cannot be deleted' : 'Delete section'} aria-label={`Delete ${section.course.course_name}`} className="rounded-md p-2 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-40">
+                                                        <button type="button" onClick={() => void removeSection(section)} disabled={section.enrolled_count > 0 || section.waitlist_count > 0} title={section.enrolled_count || section.waitlist_count ? 'Sections with enrolled or waitlisted students cannot be deleted' : 'Delete section'} aria-label={`Delete ${sectionCourseName(section)}`} className="rounded-md p-2 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive disabled:cursor-not-allowed disabled:opacity-40">
                                                             <Trash2 className="size-4" />
                                                         </button>
                                                     </div>

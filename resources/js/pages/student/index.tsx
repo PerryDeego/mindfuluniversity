@@ -1,5 +1,5 @@
-import { Head, Link, useForm } from '@inertiajs/react';
-import { AlertTriangle, Eye, GraduationCap, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { AlertTriangle, ClipboardList, Eye, GraduationCap, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import { destroy, index, show, store, update } from '@/routes/students';
@@ -35,6 +35,10 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 export default function StudentsIndex({ students, users }: Props) {
+    const permissions = usePage().props.auth.permissions ?? [];
+    const canCreate = permissions.includes('students.create');
+    const canUpdate = permissions.includes('students.update');
+    const canDelete = permissions.includes('students.delete');
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [editingStudent, setEditingStudent] = useState<Student | null>(null);
     const [deletingStudent, setDeletingStudent] = useState<Student | null>(null);
@@ -120,14 +124,16 @@ export default function StudentsIndex({ students, users }: Props) {
                             Manage enrolled students and their grade levels.
                         </p>
                     </div>
-                    <button
-                        type="button"
-                        onClick={() => setIsCreateOpen(true)}
-                        className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90"
-                    >
-                        <Plus className="size-4" />
-                        Add Student
-                    </button>
+                    {canCreate && (
+                        <button
+                            type="button"
+                            onClick={() => setIsCreateOpen(true)}
+                            className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90"
+                        >
+                            <Plus className="size-4" />
+                            Add Student
+                        </button>
+                    )}
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -221,25 +227,52 @@ export default function StudentsIndex({ students, users }: Props) {
                                                     href={show.url(getStudentId(student))}
                                                     className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
                                                     aria-label={`View ${student.first_name} ${student.last_name}`}
+                                                    title="Student details"
                                                 >
                                                     <Eye className="size-4" />
                                                 </Link>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => openEditModal(student)}
-                                                    className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-                                                    aria-label={`Edit ${student.first_name} ${student.last_name}`}
-                                                >
-                                                    <Pencil className="size-4" />
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setDeletingStudent(student)}
-                                                    className="rounded-md p-1.5 text-destructive hover:bg-destructive/10"
-                                                    aria-label={`Delete ${student.first_name} ${student.last_name}`}
-                                                >
-                                                    <Trash2 className="size-4" />
-                                                </button>
+                                                {permissions.includes('grades.view') && (
+                                                    <Link
+                                                        href={`/students/${getStudentId(student)}/progress`}
+                                                        className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                                                        aria-label={`Academic progress for ${student.first_name} ${student.last_name}`}
+                                                        title="Academic progress"
+                                                    >
+                                                        <GraduationCap className="size-4" />
+                                                    </Link>
+                                                )}
+                                                {permissions.includes('assignments.view') && (
+                                                    <Link
+                                                        href={`/students/${getStudentId(student)}/coursework`}
+                                                        className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                                                        aria-label={`Coursework for ${student.first_name} ${student.last_name}`}
+                                                        title="Coursework"
+                                                    >
+                                                        <ClipboardList className="size-4" />
+                                                    </Link>
+                                                )}
+                                                {canUpdate && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => openEditModal(student)}
+                                                        className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                                                        aria-label={`Edit ${student.first_name} ${student.last_name}`}
+                                                        title="Edit"
+                                                    >
+                                                        <Pencil className="size-4" />
+                                                    </button>
+                                                )}
+                                                {canDelete && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setDeletingStudent(student)}
+                                                        className="rounded-md p-1.5 text-destructive hover:bg-destructive/10"
+                                                        aria-label={`Delete ${student.first_name} ${student.last_name}`}
+                                                        title="Delete"
+                                                    >
+                                                        <Trash2 className="size-4" />
+                                                    </button>
+                                                )}
                                             </div>
                                         </td>
                                     </tr>
@@ -514,15 +547,15 @@ export default function StudentsIndex({ students, users }: Props) {
                     <div
                         role="alertdialog"
                         aria-modal="true"
-                        className="w-full max-w-md rounded-xl border bg-white p-6 text-slate-950 shadow-lg dark:bg-slate-950 dark:text-slate-100"
+                        className="w-full max-w-md rounded-xl border bg-card p-6 text-foreground shadow-lg"
                     >
                         <div className="flex items-start gap-3">
                             <AlertTriangle className="mt-0.5 size-5 shrink-0 text-destructive" />
                             <div>
-                                <h2 className="text-lg font-semibold text-slate-950 dark:text-slate-100">Delete Student</h2>
-                                <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                                <h2 className="text-lg font-semibold text-foreground">Delete Student</h2>
+                                <p className="mt-2 text-sm text-muted-foreground">
                                     Are you sure you want to delete{' '}
-                                    <span className="font-semibold text-slate-950 dark:text-white">
+                                    <span className="font-semibold text-gold">
                                         {deletingStudent.first_name} {deletingStudent.last_name}
                                     </span>
                                     ? This action cannot be undone.
@@ -534,7 +567,7 @@ export default function StudentsIndex({ students, users }: Props) {
                             <button
                                 type="button"
                                 onClick={() => setDeletingStudent(null)}
-                                className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-900 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
+                                className="rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
                             >
                                 Cancel
                             </button>
@@ -542,7 +575,7 @@ export default function StudentsIndex({ students, users }: Props) {
                                 type="button"
                                 onClick={handleConfirmDelete}
                                 disabled={deleteForm.processing}
-                                className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                                className="rounded-md bg-crimson px-4 py-2 text-sm font-medium text-white hover:bg-crimson/90 disabled:opacity-50"
                             >
                                 {deleteForm.processing ? 'Deleting…' : 'Delete Student'}
                             </button>

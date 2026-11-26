@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnforceHttps;
 use App\Http\Middleware\EnsureTenantPermission;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SetTeamUrlDefaults;
@@ -22,11 +23,13 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'tenant.permission' => EnsureTenantPermission::class,
+            'active' => EnsureUserIsActive::class,
         ]);
 
         $middleware->web(append: [
             EnforceHttps::class,
             HandleAppearance::class,
+            EnsureUserIsActive::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
             SetTeamUrlDefaults::class,

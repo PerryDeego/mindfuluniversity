@@ -134,10 +134,7 @@ class CourseModuleController extends Controller
     public function learn(int $sectionId, ?int $lessonId = null): Response
     {
         $user = Auth::user();
-        $student = Student::query()
-            ->where('tenant_id', $user->tenant_id)
-            ->where('user_id', $user->id)
-            ->firstOrFail();
+        $student = $user->studentProfileOrFail();
         $section = $this->enrolledOnDemandSection($sectionId, $student);
         $modules = $section->course->modules()
             ->with(['lessons' => fn ($query) => $query
@@ -202,10 +199,7 @@ class CourseModuleController extends Controller
     public function updateProgress(Request $request, int $sectionId, int $lessonId): RedirectResponse
     {
         $user = Auth::user();
-        $student = Student::query()
-            ->where('tenant_id', $user->tenant_id)
-            ->where('user_id', $user->id)
-            ->firstOrFail();
+        $student = $user->studentProfileOrFail();
         $section = $this->enrolledOnDemandSection($sectionId, $student);
         $lesson = Lesson::query()
             ->whereHas('courseModule', fn (Builder $query) => $query

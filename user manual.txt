@@ -1,0 +1,738 @@
+MINDFUL UNIVERSITY - USER MANUAL
+================================
+
+Last updated: 22 November 2026
+
+This manual explains what the Mindful University portal is, what each role can
+do, how to complete common tasks, and what to check when something does not
+appear or work as expected. It is written for school staff, teachers, advisors,
+and students. A short technical section is included at the end for developers.
+
+
+CONTENTS
+========
+
+1. What this project is
+2. Key ideas you need to know
+3. Getting started
+4. Role-based home pages and sidebars
+5. Student portal guide
+6. Teacher / faculty guide
+7. Academic advisor guide
+8. Administrator / registrar guide
+9. Finance staff guide
+10. Common step-by-step tasks
+11. Access rules and privacy
+12. Troubleshooting
+13. Developer notes
+14. Quick reference of screens
+15. Glossary
+
+
+1. WHAT THIS PROJECT IS
+=======================
+
+Mindful University is a multi-school university management portal. One installed
+application can serve several schools. Each school is called a "tenant". Every
+school has its own users, students, teachers, courses, terms, grades, invoices,
+messages, and settings. Data from one school is never shown to another school.
+
+The portal combines:
+
+- Student self-service: registration, coursework, grades, schedule, tuition,
+  records, advising, support, messages, and campus life.
+- Academic operations: courses, terms, course sections, enrollments, grading,
+  attendance, reports, and academic setup.
+- School administration: user accounts, roles, permissions, school profile,
+  grading scale, announcements, and finance.
+- Role-based views: the sidebar and dashboard change depending on who is signed
+  in. Students see personal actions; teachers see teaching tools; advisors see
+  advisee tools; administrators see operations and system health.
+
+The visual theme is mostly black, gold, and red with softer blended ambient
+colors. Appearance can be changed from account settings if your browser or
+system supports light/dark mode.
+
+
+2. KEY IDEAS YOU NEED TO KNOW
+============================
+
+TENANT (SCHOOL)
+- A tenant is one school/workspace inside the application.
+- Users normally see only their own tenant's data.
+- The school name and profile are maintained under School Profile.
+
+USER ACCOUNT
+- A user account is the login: name, email, password, and active/inactive state.
+- Every user belongs to one tenant and has one role.
+
+ROLE
+- A role is a bundle of permissions.
+- Built-in system roles are Administrator, Student, Teacher, and Finance.
+- Custom roles can be created by administrators with Roles & permission control.
+
+PERMISSION
+- A permission is one allowed action, such as "students.view" or "tuition.pay".
+- Some screens require more than one permission. For example, Academic Sections
+  requires both "sections.manage" and "terms.manage". This is an ALL rule: if
+  one permission is missing, access is blocked.
+
+PROFILE LINK
+- A Student or Teacher role should also have a matching Student or Teacher
+  profile record.
+- This link is what self-service pages use to find "my" courses, grades, bills,
+  and records.
+- The system now creates this link automatically when an account is created or
+  assigned the Student/Teacher role. Older accounts were backfilled by a
+  migration. A canonical Student account that is still missing its profile row
+  is also linked automatically the first time a student portal page is opened;
+  the lookup is always scoped by tenant_id and user_id.
+
+TEAM
+- Teams exist for workspace/invitation features.
+- The sidebar has a team switcher. Personal teams are created with new users.
+- Invitations can be accepted or declined from the dashboard.
+
+SIDEBAR SECTIONS
+- The sidebar is grouped into sections such as Today, Action items, Quick links,
+  Teaching, Advising, Operations, Platform, and Account.
+- Badges next to links show counts such as open holds, upcoming bills, requested
+  documents, or unread messages.
+
+
+3. GETTING STARTED
+==================
+
+FOR A NEW INSTALLATION (DEVELOPER / IT SETUP)
+---------------------------------------------
+1. Copy .env.example to .env.
+2. Set APP_NAME, APP_URL, and database settings (DB_* values).
+3. Run: composer install
+4. Run: php artisan key:generate
+5. Run: php artisan migrate
+6. Optional basic data: php artisan db:seed
+   (The seeder only creates a test user; real school data is added in the UI.)
+7. Run: npm install
+8. Run: npm run build
+9. Start the app with php artisan serve, or use Apache/XAMPP pointing at the
+   project's public folder.
+
+FIRST LOGIN
+-----------
+- Sign in with the account created by your administrator or seeder.
+- The dashboard shows your role name and tailored cards/actions.
+- If the sidebar does not look right after an update, sign out and back in, then
+  do a hard browser refresh (Ctrl/Cmd + Shift + R).
+
+IF YOU ARE A STUDENT
+--------------------
+- Open /student-center for the all-in-one student center.
+- Use /catalog to register or waitlist for classes.
+- Use /my-tuition to view bills and make payments.
+- Use /my-records to update personal information and request documents.
+
+IF YOU ARE STAFF
+----------------
+- Start at /dashboard.
+- Administrators should verify Users & Roles and Academic Sections first.
+- Teachers should start with Gradebook, Course content, and Class rosters.
+- Advisors should start with Assigned advisees and Academic alerts.
+
+
+4. ROLE-BASED HOME PAGES AND SIDEBARS
+=====================================
+
+The system chooses your sidebar primarily from your role name and permissions.
+
+STUDENT
+- Role name: Student
+- Sidebar: Dashboard, Action items, Today's classes, Quick links, Account
+- The student view is activated by the role name even before a profile row is
+  created, but self-service data needs the linked Student profile.
+
+TEACHER / FACULTY
+- Role name: Teacher or Faculty
+- Sidebar: Dashboard, My courses, Class rosters, Gradebook, Attendance,
+  Course content, Student messages, Account
+- Teachers never see finance/tuition/tuition-payment menus.
+
+ACADEMIC ADVISOR
+- Usually a custom role with advising.manage + students.view, or a role whose
+  name includes "advisor".
+- Sidebar: Dashboard, Assigned advisees, Advising queue, Academic alerts,
+  Degree progress, Approve / lift holds, Transcript requests, Support cases
+- A teacher with advising permissions is treated as faculty, not advisor, so
+  teaching tools stay primary.
+
+ADMINISTRATOR / REGISTRAR
+- Detected by administrator/registrar role name or users.manage + roles.manage.
+- Sidebar: Dashboard, System health, Enrollment metrics, Unresolved holds,
+  Academic calendars, Transcript requests, Reports, People & access, Account
+- Administrators have every permission by default.
+
+FINANCE
+- Role name: Finance
+- Uses the Finance screen (/finance) and financial aid/payment-plan tools.
+- Finance staff do not need academic section management.
+
+PLATFORM VIEW
+- Users who do not match the role-specific sidebars get a Platform menu with
+  only the items their permissions allow.
+
+
+5. STUDENT PORTAL GUIDE
+=======================
+
+DASHBOARD (/dashboard)
+- Shows a welcome banner, your role, stats, quick actions, and your classes.
+- "Action items" style information is surfaced through sidebar badges:
+  open holds, upcoming bills, requested documents, and unread messages.
+- If your account is not linked to a student profile, the dashboard shows a
+  "Connect your student profile" notice. Contact an administrator.
+
+STUDENT CENTER (/student-center)
+- The single-page student hub.
+- Combines degree audit, grades, assignments, schedule, resources, announcements,
+  and invoices (according to your permissions).
+- Good first place to check overall status.
+
+ACTION ITEMS
+- Holds & alerts (/my-records): see active holds, severity, reason, resolution
+  steps, due dates, and whether a hold is open or resolved.
+- Upcoming bills (/my-tuition): invoices due soon with an outstanding balance.
+- Request transcript (/my-records): create a document request.
+- Unread messages (/my-messages): school messages that have not been marked read.
+
+TODAY
+- Today's classes (/my-schedule): weekly timetable with course, section,
+  teacher, days, times, room or meeting link, exam dates, and delivery mode.
+- Coursework due (/my-coursework): assignments with due dates, status, score,
+  feedback, and submission action.
+- Attendance (/my-schedule): attendance records, status, lateness, and notes.
+
+QUICK LINKS
+- Register / drop courses (/catalog): browse open course sections, see
+  prerequisites, capacity, waitlist count, and registration window.
+- My classes (/my-classes): enrolled/waitlisted classes, drop action, and lesson
+  access for self-paced material.
+- Make a payment (/my-tuition): pay an invoice.
+- Update personal info (/my-records): phone, address, emergency contact.
+- Academic progress (/my-progress): completed credits, remaining credits, GPA,
+  and per-course averages/letters.
+- Transcript (/transcript): print-ready transcript with school name, GPA, and
+  course rows.
+- Advising & support (/my-support): service requests and advisor meeting
+  requests.
+- Campus life (/campus): announcements and events.
+
+REGISTRATION AND WAITLISTS
+- You can enroll only during an active term's registration window.
+- If a section is full, the system places you on the waitlist and shows your
+  position.
+- Prerequisites are checked before enrollment.
+- Scheduling conflicts with another enrolled class are blocked.
+- Dropping a class can promote the next waitlisted student automatically.
+
+COURSEWORK
+- Open /my-coursework or /my-classes/{section}/learn/{lesson?}.
+- Submit an assignment with text and/or a file.
+- Accepted file types include PDF, Word, PowerPoint, Excel, text, images, and
+  common document formats. Maximum upload size is 20 MB for assignment files.
+- After grading, you can see the score and teacher feedback.
+- Lesson progress can be marked complete from the lesson player.
+
+TUITION (/my-tuition)
+- Summary: total billed, total paid, balance, invoice count.
+- Invoices: number, description, amount, paid amount, balance, due date.
+- Payments: date, amount, reference, invoice.
+- Financial aid: awards, status, amount, requirements, awarded/disbursed dates.
+- Payment plans: total, installment amount/count, paid installments, next due.
+- A payment cannot be larger than the invoice's remaining balance.
+
+RECORDS (/my-records)
+- Personal details: name, preferred name, grade, phone, address, emergency
+  contact, email.
+- Holds: type, title, details, severity, resolution steps, due date, status.
+- Documents: type, purpose, status, requested/fulfilled dates.
+- Document request types include transcript, enrollment verification, diploma,
+  and other school-supported records.
+
+SUPPORT AND ADVISING (/my-support)
+- Service categories include academic, technology, facilities, financial,
+  wellbeing, and other campus services.
+- Advising requests can include a topic, message, preferred time, and advisor.
+- You can see advisor responses and scheduled meeting information.
+
+MESSAGES (/my-messages)
+- Direct school messages and campus announcements.
+- Mark a message as read from the message list.
+- Sending messages requires messages.manage, so students normally cannot send
+  broad messages from this page.
+
+CAMPUS LIFE (/campus)
+- Announcements and events published by the school.
+- Posts can have start/end dates and published status.
+
+
+6. TEACHER / FACULTY GUIDE
+==========================
+
+DASHBOARD
+- Shows teaching sections, enrolled/waitlisted counts, and your learners.
+- Quick action: manage lesson content for your first section.
+- Teaching stats appear when you have course-content.manage and not full user
+  administration.
+
+MY COURSES (/courses)
+- View and maintain the school course library according to permissions.
+
+CLASS ROSTERS (/students)
+- View student profiles and academic details for students in your scope.
+- Staff academic views:
+  /students/{id}/progress  - academic progress
+  /students/{id}/coursework - coursework
+  /students/{id}/services   - holds, documents, attendance, advising, support
+- Finance/tuition data is intentionally not loaded in these views.
+
+COURSE CONTENT (/courses/{id}/modules)
+- Create modules and lessons for a course.
+- Lessons can be updated, reordered by module structure, and deleted.
+- Students access published content from My Classes.
+
+GRADEBOOK (/gradebook)
+- See your sections, assignments, submissions, scores, and feedback.
+- Create assignments with title, description, due date, points, and weight.
+- Grade submissions with a score and feedback/comment bank entry.
+- Download student submission files.
+- Requires both assignments.manage and grades.manage to open.
+
+ATTENDANCE (/students/{id}/services)
+- Record attendance for students you can view, when you have attendance.manage.
+- Students can view their own attendance but cannot change it.
+
+RESOURCES AND ANNOUNCEMENTS
+- Upload course resources (max 50 MB) or link external HTTPS URLs.
+- Post/manage campus communications when you have communications.manage.
+- Message students when you have messages.manage.
+
+FINANCE RESTRICTION
+- Teacher permissions exclude finance.view, tuition.view, payment-plans,
+  financial aid management, user/role management, and enrollment administration.
+
+
+7. ACADEMIC ADVISOR GUIDE
+=========================
+
+The advisor view appears when your role is recognized as advisor or you have
+advising.manage + students.view without being an administrator or teacher.
+
+MAIN AREAS
+- Assigned advisees (/students): search and open student records.
+- Advising queue (/students): students needing attention.
+- Academic alerts (/enrollments): enrollment/status issues.
+- Degree progress (/students/{id}/progress or /gradebook depending on role):
+  credits, GPA, course averages.
+- Approve / lift holds (/students/{id}/services): place/resolve advising holds.
+- Transcript requests (/students/{id}/services): review and update document
+  request status.
+- Support cases (/students/{id}/services): respond to student support requests.
+
+ADVISING WORKFLOW
+1. Open the student's record from Assigned advisees.
+2. Check Academic progress and active holds.
+3. Open Student services to review documents, advising requests, and notes.
+4. Schedule or update an advising request.
+5. Resolve a hold when requirements are met.
+
+Advisors can work with academic support data. They do not get tuition/payment
+screens unless they also hold explicit finance permissions.
+
+
+8. ADMINISTRATOR / REGISTRAR GUIDE
+==================================
+
+SYSTEM HEALTH AND METRICS
+- Dashboard: students, courses, teachers, users, open offerings, quick actions.
+- Reports (/reports): students, courses, sections, enrollment statuses,
+  capacity utilization, delivery modes, and course performance.
+- Reports can be exported from /reports/export.
+
+PEOPLE AND ACCESS
+- Users (/users): create accounts, activate/deactivate, assign roles.
+- Roles: create custom roles and choose permissions.
+- Students (/students): create/edit student profiles and link accounts.
+- Teachers (/teachers): create/edit teacher profiles and link accounts.
+- School Profile (/tenant): school details and address fields.
+- Grading Scale (/grading-scale): configure grade letters and GPA points.
+
+ACADEMIC SETUP - TERMS & SECTIONS (/academic-sections)
+This is the "Academic sections" admin screen.
+
+- Requires both sections.manage and terms.manage to open.
+- Create academic terms with name, start/end dates, registration open/close
+  times, and active status.
+- Publish course sections with course, term, instructor, section label,
+  delivery format, days/times, room, meeting URL, seat limit, and exam dates.
+- Delivery formats: On campus, Live online, On demand, Hybrid.
+- A term with sections cannot be deleted until its sections are removed/moved.
+- A section with enrolled or waitlisted students cannot be deleted.
+- If older data references a deleted course/teacher, the page shows
+  "Course #ID" / "Unassigned" / "Term unavailable" instead of crashing. Edit or
+  delete those legacy sections.
+- Before publishing a section, make sure at least one course, one term, and one
+  teacher exist.
+
+ENROLLMENTS (/enrollments)
+- Staff enrollment management: create, edit, view, and delete enrollments.
+- Students use /catalog and /my-classes for their own enrollment actions.
+
+TRANSCRIPTS AND HOLDS
+- Transcript requests are handled from student services.
+- Holds can be created and resolved from /students/{id}/services with the right
+  permissions.
+
+CAMPUS COMMUNICATIONS (/campus)
+- Post announcements and events for students.
+- Delete outdated posts.
+
+FINANCE (/finance)
+- Available if finance.view is present.
+- Create invoices, record payments, view billed/collected/outstanding totals,
+  collection rate, and monthly outstanding projection.
+
+
+9. FINANCE STAFF GUIDE
+======================
+
+FINANCE (/finance)
+- Stats: billed, collected, outstanding, collection rate.
+- Projection: outstanding amount by month.
+- Invoices: number, student, description, amount, paid amount, due date.
+- Students list for selecting an invoice recipient.
+- Create invoice: student, description, amount, due date.
+- Record payment: invoice, amount, optional reference. Payment cannot exceed the
+  remaining invoice balance.
+
+FINANCIAL AID AND PLANS
+- Manage awards from student services when financial-aid.manage is present.
+- Manage payment plans from student services when payment-plans.manage is
+  present.
+- Students can view their own awards/plans but cannot edit them.
+
+
+10. COMMON STEP-BY-STEP TASKS
+=============================
+
+ADD A STUDENT ACCOUNT (ADMIN)
+1. Go to Users.
+2. Click create account.
+3. Enter name, email, password, and the Student role.
+4. Save.
+5. The system automatically creates the linked Student profile.
+6. If you instead create only a Student profile, link the user account from the
+   student record so self-service pages can find the student.
+
+ASSIGN OR CHANGE A ROLE (ADMIN)
+1. Go to Users.
+2. Find the user and change the role.
+3. Save.
+4. Assigning Student or Teacher automatically creates the matching profile if
+   one does not exist.
+5. The user may need to sign out/in or hard-refresh to see the new sidebar.
+
+CREATE AN ACADEMIC TERM AND SECTION (ADMIN / REGISTRAR)
+1. Add at least one course under Courses and at least one teacher under Teachers.
+2. Open Academic Sections.
+3. Create a term: name, dates, registration window, active flag.
+4. Publish a section: choose course, term, instructor, format, schedule, room,
+   seat limit, and exam dates.
+5. Confirm the section appears under Published sections.
+6. Students now see it in the catalog during the registration window.
+
+REGISTER FOR A CLASS (STUDENT)
+1. Open Catalog.
+2. Review course details, term, teacher, schedule, capacity, and prerequisites.
+3. Click Enroll.
+4. If full, you are waitlisted and see your position.
+5. Check My Classes for status and lesson access.
+
+DROP A CLASS (STUDENT)
+1. Open My Classes.
+2. Find the enrolled/waitlisted class.
+3. Click Drop.
+4. If someone is waitlisted, the next eligible student may be promoted.
+
+SUBMIT AN ASSIGNMENT (STUDENT)
+1. Open Coursework due or Student Center.
+2. Choose the assignment.
+3. Enter a response and/or attach a file.
+4. Submit.
+5. Wait for the teacher score/feedback.
+
+GRADE A SUBMISSION (TEACHER)
+1. Open Gradebook.
+2. Choose the section/assignment/submission.
+3. Enter score and feedback.
+4. Save.
+5. The student sees the result in Coursework and Progress.
+
+MAKE A PAYMENT (STUDENT)
+1. Open My Tuition.
+2. Choose the invoice.
+3. Enter amount and optional reference.
+4. Submit.
+5. Summary and invoice balance update immediately.
+
+REQUEST A TRANSCRIPT (STUDENT)
+1. Open My Records.
+2. Choose document type "Transcript" and add a purpose.
+3. Submit request.
+4. Staff can update the request status from student services.
+
+RESOLVE A HOLD (STAFF)
+1. Open the student's record.
+2. Open Student services.
+3. Review the hold reason and resolution steps.
+4. Click resolve/clear when requirements are met.
+
+POST AN ANNOUNCEMENT (ADMIN / TEACHER WITH PERMISSION)
+1. Open Campus life.
+2. Add title, body, type, and optional start/end dates.
+3. Mark published.
+4. Students see it in Campus life and Messages.
+
+
+11. ACCESS RULES AND PRIVACY
+============================
+
+TENANT ISOLATION
+- Every major query is scoped to the signed-in user's tenant_id.
+- A school cannot see another school's students, courses, invoices, or posts.
+
+STUDENT OWNERSHIP
+- Students can only access records tied to their own Student profile.
+- Foreign or nonexistent IDs return "not found" rather than a false success.
+- A student cannot open another student's tuition, grades, documents, or
+  messages.
+
+TEACHER LIMITS
+- Teachers may view/manage student academic details: rosters, coursework,
+  grades, attendance, course content, resources, and academic support.
+- Teachers are blocked from finance, tuition, payment plans, user management,
+  role management, enrollment administration, and student CRUD.
+
+PERMISSION ALL RULE
+- When a route lists multiple permissions, all are required.
+- Example: gradebook needs assignments.manage AND grades.manage.
+- Example: Academic Sections needs sections.manage AND terms.manage.
+
+ENCRYPTED FIELDS
+- Invoice descriptions and assignment responses are encrypted at rest.
+- Uploaded files are stored in application storage and served through guarded
+  download routes.
+
+AUTO PROFILE LINKING
+- Assigning Student/Teacher role creates the matching profile automatically.
+- Existing accounts were backfilled by migration 2026_11_22_050000.
+- A Student account still missing its profile is linked on first self-service
+  request through User::studentProfile(), using tenant_id + user_id.
+- This prevents the "role looks right but portal is empty" problem.
+
+
+12. TROUBLESHOOTING
+===================
+
+I DO NOT SEE THE STUDENT PORTAL LINKS
+- Check that the account role name is exactly Student.
+- Hard-refresh the browser after role changes or deployments.
+- Sign out and sign back in.
+- Make sure the Student profile is linked. Opening any student self-service
+  page now links a canonical Student account automatically; an administrator
+  can also reassign the Student role to trigger the same sync.
+- Run migrations if the system was recently updated:
+  php artisan migrate
+- Clear caches:
+  php artisan optimize:clear
+
+THE DASHBOARD SAYS "CONNECT YOUR STUDENT PROFILE"
+- The login has the Student role but no linked Student profile row.
+- Administrator: reassign the Student role from Users, or create/link the
+  student profile manually.
+- The automatic sync should prevent this for new accounts.
+
+I GET "FORBIDDEN" OR A MISSING MENU ITEM
+- Your role lacks the required permission.
+- Administrator: open Users & Roles and check the role's permissions.
+- Remember: multiple permissions on one route are ALL required.
+
+ACADEMIC SECTIONS IS BLANK OR NOT WORKING
+- Open /academic-sections as an Administrator/Registrar.
+- Make sure both sections.manage and terms.manage are present.
+- Add a course under Courses, a teacher under Teachers, and a term on the same
+  page before publishing a section.
+- If an old section shows "Course #ID", "Unassigned", or "Term unavailable",
+  its related record was deleted. Edit it with valid IDs or delete the legacy
+  section.
+- Sections with enrolled/waitlisted students cannot be deleted.
+
+THE SIDEBAR LOOKS OLD AFTER AN UPDATE
+- Hard refresh: Ctrl/Cmd + Shift + R.
+- Sign out and back in.
+- Rebuild frontend assets:
+  npm run build
+- Clear Laravel caches:
+  php artisan optimize:clear
+
+A PAYMENT BUTTON IS DISABLED OR PAYMENT FAILS
+- Check that the invoice has a balance.
+- Payment amount must be greater than zero and not exceed the remaining balance.
+- Students need tuition.pay; finance staff use /finance with finance.manage.
+
+A STUDENT CANNOT SEE A COURSE IN THE CATALOG
+- The course section's term must be active.
+- The registration window must be open (or have no open/close restriction).
+- The section must belong to the student's tenant.
+- Prerequisites must be completed.
+
+ASSIGNMENT UPLOAD FAILS
+- Maximum size is 20 MB.
+- Allowed types: pdf, doc, docx, ppt, pptx, xls, xlsx, txt, jpg, jpeg, png.
+- Either text response or a file is required.
+
+COURSE RESOURCE UPLOAD FAILS
+- Maximum size is 50 MB.
+- Provide either a file or an HTTPS external URL.
+- Allowed file types include documents, spreadsheets, images, and mp4.
+
+BUILD SHOWS A NODE VERSION WARNING
+- Vite may warn that Node 20.19+ or 22.12+ is recommended.
+- The build still completes on Node 20.14.0 in this environment.
+- Upgrade Node when convenient to remove the warning.
+
+
+13. DEVELOPER NOTES
+===================
+
+STACK
+- Backend: Laravel (PHP)
+- Frontend: Inertia.js + React + TypeScript
+- Routing: Laravel routes with Wayfinder-generated TypeScript route helpers
+- Styling: Tailwind CSS with shadcn/ui-style components
+- Database: MySQL/MariaDB in XAMPP; SQLite is also supported by config
+
+IMPORTANT DIRECTORIES
+- app/Http/Controllers: page/action controllers
+- app/Http/Middleware: auth, tenant permission, active-user checks, Inertia share
+- app/Models: Eloquent models and role permission matrices
+- app/Enums/TenantPermission.php: canonical permission list
+- database/migrations: schema and data-sync migrations
+- resources/js/pages: Inertia page components
+- resources/js/pages/student-portal: student self-service pages
+- resources/js/components: sidebar, nav, UI primitives
+- routes/web.php: all application routes and permission guards
+- tests/Feature: regression and behavior tests
+
+SHARED INERTIA AUTH DATA
+- auth.user
+- auth.permissions
+- auth.role_name
+- auth.is_student
+- auth.is_teacher
+- auth.student_action_items
+
+ROLE DETECTION
+- is_student: role name "student" OR linked Student profile
+- is_teacher: role name "teacher"/"faculty" OR linked Teacher profile
+- isAdministrator: users.manage + roles.manage, or administrator/registrar name
+- advisor/faculty classification avoids showing advisor menus to teachers with
+  advising permissions
+
+PERMISSION MIGRATIONS
+- 2026_11_22_000000_add_student_tuition_permissions.php
+- 2026_11_22_010000_grant_student_academic_view_to_teachers.php
+- 2026_11_22_030000_sync_system_role_permissions.php
+- 2026_11_22_040000_create_student_service_modules.php
+- 2026_11_22_050000_link_role_profiles.php
+
+USEFUL COMMANDS
+- php artisan migrate
+- php artisan route:list --except-vendor
+- php artisan test
+- php artisan optimize:clear
+- npm run types:check
+- npm run build
+- ./vendor/bin/pint --test
+- ./vendor/bin/phpstan analyse --memory-limit=1G
+
+NOTE ON CODE STYLE TOOLS
+- Use npm run types:check and npm run build for frontend verification.
+- npm run check may fail locally if the oxfmt native binding is unavailable.
+- Pint/PHPStan may report issues in older untouched files; run them on changed
+  files when validating a focused change.
+
+RECENT STUDENT PORTAL / ACADEMIC SECTIONS FIXES
+- Sidebar role detection now trusts canonical role names.
+- Student/Teacher profiles are backfilled and auto-created on role assignment.
+- Academic Sections renders safely when related course/teacher records are
+  missing.
+- Frontend assets were rebuilt and Laravel caches cleared.
+
+
+14. QUICK REFERENCE OF SCREENS
+==============================
+
+/dashboard                         Role-based home
+/student-center                    All-in-one student hub
+/catalog                           Course catalog / registration
+/my-classes                        My enrollments / lessons / drop
+/my-progress                       Academic progress and GPA
+/transcript                        Print-ready transcript
+/my-schedule                       Timetable, exams, attendance
+/my-coursework                     Assignments and submissions
+/my-records                        Profile, holds, document requests
+/my-tuition                        Invoices, payments, aid, plans
+/my-support                        Support and advising requests
+/my-messages                       Messages and announcements
+/campus                            Campus announcements/events
+/courses                           Course library
+/courses/{id}/modules              Lesson content
+/academic-sections                 Terms and course sections (admin)
+/enrollments                       Staff enrollment management
+/students                          Student profiles
+/students/{id}/progress            Staff academic progress view
+/students/{id}/coursework          Staff coursework view
+/students/{id}/services            Staff support services view
+/gradebook                         Teacher grading
+/finance                           Finance office
+/reports                           Reports and analytics
+/users                             Users and roles
+/tenant                            School profile
+/grading-scale                     Grade letters and GPA points
+/settings/profile                  Account profile
+
+
+15. GLOSSARY
+============
+
+Academic term: A registration period/semester such as Fall 2027.
+Course section: A specific offering of a course in a term with teacher,
+  schedule, room, and capacity.
+Waitlist: Queue when a section is full; position is shown to the student.
+Prerequisite: A course that must be completed before enrolling.
+Hold: A block or warning on a student record that must be resolved.
+GPA: Grade point average calculated from graded courses.
+Transcript: Official-style list of courses, grades, credits, and GPA.
+Document request: Request for transcript, enrollment verification, diploma, etc.
+Advising request: Student request to meet an advisor.
+Support request: Campus service/helpdesk ticket.
+Invoice: Bill with amount, due date, payments, and balance.
+Payment plan: Installment arrangement for paying a balance.
+Financial aid award: Scholarship/grant/aid record with status and amount.
+Tenant: One school/workspace in the multi-school application.
+Permission: A single allowed action assigned to a role.
+Role: Named bundle of permissions (Administrator, Student, Teacher, Finance,
+  or custom).
+Profile link: The Student/Teacher record connected to a login account.
+Wayfinder: Tool that generates typed route helpers for the React frontend.
+
+End of manual.
